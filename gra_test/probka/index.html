@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pl"><head>
-<meta name="robots" content="noindex,nofollow">
+<meta name="robots" content="noindex,nofollow"><link rel="apple-touch-icon" sizes="180x180" href="../../ikona-bialy-szum.png"><link rel="icon" type="image/png" href="../../ikona-bialy-szum.png"><meta name="apple-mobile-web-app-title" content="Biały Szum">
 <script>document.documentElement.dataset.gracz=localStorage.getItem('chm_gracz')||'lenka'</script>
 <style>.testy,#wariantOpis,html:not([data-gracz=tata]) :is(#hudIle,#przew,#zZalicz,#eZalicz,.kZal,#kabZalicz){display:none!important}
 /* znaczek strony w prawym dolnym rogu nie może zasłaniać przycisków; ikony na jednej wysokości */
@@ -847,7 +847,7 @@ const WZIETE={eSkrzynka:()=>G.szafkaGan&&G.x_tubaWz,mKlapa:()=>G.z_drabina,lampa
  uCzajnik:()=>G.x_czajnik&&!G.x_czajPiec,uTermos:()=>G.kucTermos||mamWz('termos'),uZapalki:()=>mamWz('zapalki')||G.lampa,
  eKurtka:()=>G.z_kurtka,eRakiety:()=>G.z_rakiety,eButy:()=>G.x_buty||mamWz('buty'),eDrewno:()=>mamWz('drewno')||G.z_piec,
  mLom:()=>mamWz('lom')||G.skrzynka||G.z_drabina,gKanister2:()=>mamWz('kanister')||G.genTank,sKable:()=>G.z_kabel,rLina:()=>!!G.z_lina,rSkrzynka:()=>!!G.x_skuterSkrz,wPrzelacznik:()=>!!G.z_przel,wSuchary:()=>!!G.z_suchary,hMaska:()=>G.z_kladka};
-function ukryjWziete(){ if(!G)return; document.querySelectorAll('.hs').forEach(h=>{const f=WZIETE[h.dataset.id]; if(f)h.classList.toggle('wziete',!!f()); if(h.dataset.id==='uPolki')h.dataset.n=G.z_polki||mamWz('puszki')?'Półki':'Półki z puszkami'; if(h.dataset.id==='eSkrzynka')h.dataset.n=G.szafkaGan?'Tuba w szafce':'Szafka na ścianie'; if(h.dataset.id==='mDrabina'&&G.z_drabina&&h.dataset.n!=='Drabina na strych'){const [x,y,w,hh]=C(.42,.13,.17,.80);Object.assign(h.style,{left:(x-CX)+'px',top:y+'px',width:w+'px',height:hh+'px'});h.dataset.n='Drabina na strych'} }) }
+function ukryjWziete(){ if(!G)return; document.querySelectorAll('.hs').forEach(h=>{const f=WZIETE[h.dataset.id]; if(f)h.classList.toggle('wziete',!!f()); if(h.dataset.id==='uPolki')h.dataset.n=G.z_polki||mamWz('puszki')?'Półki':'Półki z puszkami'; if(h.dataset.id==='eSkrzynka')h.dataset.n=G.szafkaGan?'Tuba w szafce':'Szafka na ścianie'; if(h.dataset.id==='mDrabina'&&G.z_drabina&&h.dataset.n!=='Drabina na strych'){const [x,y,w,hh]=C(.42,.13,.17,.80);Object.assign(h.style,{left:(x-CX)+'px',top:y+'px',width:w+'px',height:hh+'px'});h.dataset.n='Drabina na strych'} if(h.dataset.id==='mSciana')h.style.zIndex=G.z_drabina&&!G.x_sciana?3:'' /* 29.12 (tata): rozstawiona drabina nie zakrywa zadania na ścianie; dół drabiny dalej prowadzi na strych */ }) }
 setInterval(()=>ukryjWziete(),150);
 // szafka na ganku: po otwarciu kluczem widać środek — z tubą, a po zabraniu tuby pusty (nakładki, jasna i ciemna)
 const SZA={}; for(const k of ['tuba','pusta'])for(const c of ['jasna','ciemna']){const i=SZA[k+c]=new Image();i.src='kadry/ganek_szafka_'+k+'_'+c+'.webp'}
