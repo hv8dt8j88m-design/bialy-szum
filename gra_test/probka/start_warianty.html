@@ -98,7 +98,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;user-select:none;
 #sl4 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.1s}#sl4.jest img{opacity:1}
 #sl4::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(0,0,0,.88) 88%)}
 #sl4 div{position:absolute;left:0;right:0;bottom:7%;z-index:2;text-align:center;font-family:var(--mono);color:#ffc76a;text-shadow:0 0 10px rgba(255,170,50,.6),0 2px 4px #000;opacity:0;transition:opacity 1.1s .3s}#sl4.jest div{opacity:1}
-#sl4 b{display:block;font-size:clamp(22px,4.6vw,60px);letter-spacing:.24em;margin-right:-.24em}#sl4.lap div{opacity:0!important;transition:none}#sl4 span{font-size:clamp(14px,2vw,24px);letter-spacing:.12em;color:#e0c391}
+#sl4 b{display:block;font-size:clamp(22px,4.6vw,60px);letter-spacing:.24em;margin-right:-.24em}/* tata: ręka tylko mignie (.8 s), potem czerń, krzyk urywa się po 1,5 s */#sl4.ciemno img,#sl4.lap.ciemno .reka{opacity:0!important;transition:none!important}#sl4.lap div{opacity:0!important;transition:none}#sl4 span{font-size:clamp(14px,2vw,24px);letter-spacing:.12em;color:#e0c391}
 #e4 .wl.znika .plyta4,#e4 .wl.znika .nap{opacity:0;animation:none}
 #e4 .zacznij:active{transform:none;filter:brightness(1.25)}
 #e4 .panel4{position:relative;width:min(92vw,900px);border-radius:22px;padding:20px 20px 16px;background:linear-gradient(145deg,#3e3a32,#1c1a17 60%,#2a2722);box-shadow:inset 0 2px 0 #6e6656,inset 0 -3px 0 #0e0d0b,0 30px 80px #000;will-change:transform}
@@ -303,13 +303,13 @@ function sluchawki4(){const K='kadry/start/',pr=inny4(PRZYC4,'start_przycisk'),W
  W.querySelector('.wl0').src=K+pr+'_wyl.jpg';W.querySelector('.wl1').src=K+pr+'_wl.jpg';
  let sl=inny4(SLUCH4,'start_sluchawki'),rk=inny4(REKI4[sl],'start_reka'),kr=inny4(KRZYK4,'start_krzyk');
  if(PROBA4){const L=SLUCH4.flatMap(x=>REKI4[x].map(r=>[x,r])),i=proba4++;[sl,rk]=L[i%L.length];kr=KRZYK4[i%KRZYK4.length]}
- etap4='sluchawki';O.classList.remove('znika','jest','lap');O.style.display='block';let reka=0,dane=null,czeka=null;
+ etap4='sluchawki';O.classList.remove('znika','jest','lap','ciemno');O.style.display='block';let reka=0,dane=null,czeka=null;
  fetch('straszaki/'+kr+'.mp3').then(r=>r.arrayBuffer()).then(b=>{dane=b;if(czeka)czeka()}).catch(()=>{});
  const dalej=()=>{if(etap4!=='sluchawki')return;if(PROBA4)return sluchawki4();etap4='wylacznik';O.classList.add('znika');za4(850,()=>{O.style.display='none'})};
- const krzyk=()=>{if(!dane){czeka=krzyk;return}czeka=null;AC.decodeAudioData(dane).then(b=>{if(performance.now()-reka>700)return;const s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;s.buffer=b;g.gain.setValueAtTime(.8,t);g.gain.setValueAtTime(.8,t+2.4);g.gain.linearRampToValueAtTime(0,t+3.3);s.connect(g);g.connect(AC.destination);s.start();s.stop(t+3.4)}).catch(()=>{})};
- const lap=()=>{if(reka)return;reka=performance.now();ac();O.classList.add('lap');if(AC.state==='running')krzyk();else AC.resume().then(krzyk,()=>{});za4(3500,dalej)};
+ const krzyk=()=>{if(!dane){czeka=krzyk;return}czeka=null;AC.decodeAudioData(dane).then(b=>{if(performance.now()-reka>700)return;const s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;s.buffer=b;g.gain.setValueAtTime(.8,t);g.gain.setValueAtTime(.8,t+.95);g.gain.linearRampToValueAtTime(0,t+1.5);s.connect(g);g.connect(AC.destination);s.start();s.stop(t+1.55)}).catch(()=>{})};
+ const lap=()=>{if(reka)return;reka=performance.now();ac();O.classList.add('lap');if(AC.state==='running')krzyk();else AC.resume().then(krzyk,()=>{});za4(800,()=>O.classList.add('ciemno'));za4(1500,dalej)};
  I.onload=()=>O.classList.add('jest');I.onerror=dalej;
- O.onclick=e=>{e.stopPropagation();if(etap4!=='sluchawki'||!O.classList.contains('jest'))return;if(!reka){if(R.complete&&R.naturalWidth)lap();else dalej();return}if(performance.now()-reka>1500)dalej()};
+ O.onclick=e=>{e.stopPropagation();if(etap4!=='sluchawki'||!O.classList.contains('jest'))return;if(!reka){if(R.complete&&R.naturalWidth)lap();else dalej();return}if(performance.now()-reka>1400)dalej()};
  I.style.objectPosition=R.style.objectPosition=({sluch1:'48%',sluch2:'63%',sluch3:rk==='sluch3_reka2'?'84%':'68%',sluch4:'52%'})[sl]+' 50%'; // wąski ekran (iPad pionowo): ręka zostaje w kadrze
  R.src=K+rk+'.jpg';I.src=K+sl+'.jpg';if(I.complete&&I.naturalWidth)I.onload()}
 $('#wl4').addEventListener('click',()=>{if(etap4!=='wylacznik')return;etap4='film';ac();
