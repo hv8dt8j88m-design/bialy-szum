@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="apple-touch-icon" sizes="180x180" href="../ikona-bialy-szum.png"><link rel="icon" type="image/png" href="../ikona-bialy-szum.png"><meta name="apple-mobile-web-app-title" content="Biały Szum"><title>Biały Szum</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#050505;color:#e9dcc0;font:18px/1.5 Consolas,"Courier New",monospace}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:24px;background:linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.55)),url(../gra/probka/kadry/dyzurka_jasna_2k.jpg) center/cover fixed}
+h1{margin:0;font-size:clamp(34px,7vw,64px);letter-spacing:.22em;font-weight:700;text-align:center}
+#g{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+button{min-width:min(300px,84vw);min-height:120px;background:linear-gradient(#3b2d16,#1d150a);border:2px solid #b98a3e;border-radius:12px;color:#ffd98f;font-family:inherit;font-weight:700;font-size:30px;line-height:1.2;letter-spacing:.14em;cursor:pointer;padding:16px}
+button:active{filter:brightness(1.25)}button[disabled]{opacity:.5}button small{display:block;margin-top:8px;font-size:14px;font-weight:400;letter-spacing:.02em;color:#d8cbb0}
+#o{min-height:28px;text-align:center;max-width:640px}
+</style></head><body><h1>BIAŁY SZUM</h1><div id="g" hidden><button data-g="lenka">LENKA<small>…</small></button></div><div id="o">Chwila…</div>
+<script>
+const L=localStorage,q=new URLSearchParams(location.search),$=x=>document.querySelector(x),o=$('#o');
+const STARY=L.getItem('chl_klucz')||'', K=(q.get('k')||STARY).toLowerCase();
+// 29.12: link może mieć imię (&imie=filip): wtedy jest jeden przycisk z tym imieniem i osobne miejsce zapisu (własny kod k)
+const IMIE=q.get('k')?(q.get('imie')||'').replace(/[^\p{L} -]/gu,'').slice(0,16):L.getItem('chl_imie')||''; if(IMIE){const b=$('[data-g=lenka]');b.firstChild.nodeValue=IMIE.toUpperCase()}
+const NAZWY={dyzurka:'dyżurka',korytarz:'korytarz',generatornia:'generatornia',kuchnia:'kuchnia',magazyn:'magazyn',ganek:'ganek',lazienka:'łazienka',pokoj:'pokój kierownika',strych:'strych',hala:'podziemia',sala:'sala w podziemiach',zewnatrz:'na zewnątrz',warsztat:'warsztat',droga:'droga w zamieci'};
+const paczka=()=>{const d={};for(let i=0;i<L.length;i++){const k=L.key(i);if(k.startsWith('bl_'))d[k]=L.getItem(k)}return d};
+const wez=async g=>{const r=await fetch('https://bialy-szum-gra.higgsfield.app/api/zapis?klucz='+K+'&gracz='+g,{cache:'no-store'});if(r.status===403)throw 'klucz';if(!r.ok)throw 'siec';return r.json()};
+async function dosylka(){ // coś nie zdążyło się wysłać poprzednio
+ const g=L.getItem('chl_gracz'); if(!g||L.getItem('chl_brudne')!=='1')return; const zn=L.getItem('chl_zmiana');
+ const r=await fetch('https://bialy-szum-gra.higgsfield.app/api/zapis',{method:'POST',headers:{'content-type':'text/plain'},body:JSON.stringify({klucz:STARY||K,gracz:g,zmiana:+zn,baza:+(L.getItem('chl_baza')||0),dane:paczka()})});
+ if(r.ok){L.setItem('chl_baza',zn);L.setItem('chl_brudne','0')}else if(r.status===409)L.setItem('chl_brudne','0');else throw 'siec'}
+const opis=z=>{let p=null;try{p=JSON.parse(z.dane.bl_postep_r2||z.dane.bl_postep)}catch(e){} return p?'zapis: '+(NAZWY[p.msc]||p.msc)+', '+new Date(p.kiedy).toLocaleString('pl-PL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'jeszcze bez zapisu'};
+async function start(){ if(!K){o.textContent='Otwórz grę pełnym linkiem od taty.';return}
+ let z={}; try{await dosylka();z={lenka:await wez('lenka')};L.setItem('chl_klucz',K);L.setItem('chl_imie',IMIE)}
+ catch(e){ if(e==='klucz'){o.textContent='Ten link jest niepełny. Poproś tatę o cały link.';return}
+  const g=STARY===K&&L.getItem('chl_gracz'); if(g){o.textContent='Brak internetu. Możesz grać dalej, zapis wyśle się później.';pokaz(g)}else{o.textContent='Brak internetu. Próbuję ponownie…';setTimeout(start,4000)} return }
+ o.textContent=q.has('inne')?'Jest nowszy zapis z innego urządzenia. Naciśnij przycisk, żeby go wczytać.':'Naciśnij przycisk, żeby grać.'; $('#g').hidden=false;
+ document.querySelectorAll('[data-g]').forEach(b=>{const g=b.dataset.g;b.querySelector('small').textContent=z[g].dane?opis(z[g]):'zaczynasz od początku';b.onclick=()=>{b.disabled=true;
+  for(const k of Object.keys(paczka()))L.removeItem(k); for(const[k,v]of Object.entries(z[g].dane||{}))L.setItem(k,v);
+  L.setItem('chl_gracz',g);L.setItem('chl_baza',String(z[g].zmiana||0));L.setItem('chl_zmiana',String(z[g].zmiana||0));L.setItem('chl_brudne','0'); o.textContent='Wczytuję…';location.href='../gra/probka/'}}) }
+function pokaz(g){$('#g').hidden=false;document.querySelectorAll('[data-g]').forEach(b=>{if(b.dataset.g!==g)b.remove();else{b.querySelector('small').textContent='zapis z tego urządzenia';b.onclick=()=>location.href='../gra/probka/'}})}
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()}); start();
+</script></body></html>

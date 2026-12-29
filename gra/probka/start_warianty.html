@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Biały Szum · ekran startowy (3 propozycje, styl radiostacji)</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;user-select:none;-webkit-user-select:none}
+:root{--mono:'Consolas','Menlo','Courier New',monospace;--amb:#ffb340;--amb2:#a86a12}
+#wybor{position:fixed;top:0;left:0;right:0;z-index:90;display:flex;gap:8px;align-items:center;padding:8px 12px;background:rgba(0,0,0,.85);border-bottom:1px solid #3a3020;font:13px Arial;color:#cdbf9c;flex-wrap:wrap}
+#wybor b{color:#e8b960;letter-spacing:.15em;margin-right:6px}
+#wybor button{height:36px;padding:0 14px;border-radius:8px;border:1px solid #6a5226;background:#14110b;color:#e8b960;font:600 12px Arial;letter-spacing:.1em;cursor:pointer}
+#wybor button.on{background:#e8b960;color:#120e06}
+#wybor #bWybieram{margin-left:auto;background:#3a2a10}
+#wybor #stan{font:italic 13px Georgia;color:#a99f8a}
+.ekr{position:fixed;inset:0;padding-top:70px;display:none;align-items:center;justify-content:center;flex-direction:column}
+.ekr.on{display:flex}
+.szum{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.linie::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.35) 2px 3px);animation:migot 3s infinite}
+@keyframes migot{0%,100%{opacity:1}47%{opacity:.82}50%{opacity:1}91%{opacity:.9}}
+@keyframes mig{50%{opacity:.25}}
+.tytul{font:700 clamp(40px,8vw,92px) var(--mono);letter-spacing:.28em;color:var(--amb);text-shadow:0 0 10px rgba(255,170,50,.9),0 0 40px rgba(255,140,30,.45);margin:0;padding-left:.28em;text-align:center}
+.opis{font:14px/1.6 var(--mono);color:#d99a40;text-align:center;max-width:620px;margin:0 18px;text-shadow:0 0 6px rgba(255,170,50,.4)}
+/* bakelitowy przycisk ZACZNIJ (jak klawisze radiostacji) */
+.zacznij{position:relative;height:74px;min-width:250px;padding:0 40px;border:0;border-radius:12px;cursor:pointer;font:700 22px var(--mono);letter-spacing:.3em;color:#ffe2a8;
+ background:linear-gradient(#7a4a12,#4a2a06);box-shadow:inset 0 1px 0 #b07a30,0 6px 0 #1a0e02,0 10px 22px #000;text-shadow:0 0 10px rgba(255,190,90,.8)}
+.zacznij:active{transform:translateY(4px);box-shadow:inset 0 1px 0 #b07a30,0 2px 0 #1a0e02}
+.zacznij::before{content:"";position:absolute;left:16px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--amb);box-shadow:0 0 10px var(--amb);animation:mig 1.4s steps(2) infinite}
+
+/* ---------- 1 · CAŁY EKRAN = RADIOSTACJA ---------- */
+#e1{background:linear-gradient(145deg,#38342d,#1b1916 60%,#2a2722)}
+#e1 .ramka{position:relative;width:min(94vw,1000px);height:min(calc(100vh - 100px),620px);border-radius:26px;padding:18px;background:linear-gradient(145deg,#3e3a32,#1c1a17);box-shadow:inset 0 2px 0 #6e6656,inset 0 -3px 0 #0e0d0b,0 30px 80px #000}
+#e1 .ramka::before{content:"";position:absolute;inset:8px;border-radius:20px;pointer-events:none;
+ background:radial-gradient(circle at 12px 12px,#8a8270 3px,#2a2620 4px,transparent 5px),radial-gradient(circle at calc(100% - 12px) 12px,#8a8270 3px,#2a2620 4px,transparent 5px),radial-gradient(circle at 12px calc(100% - 12px),#8a8270 3px,#2a2620 4px,transparent 5px),radial-gradient(circle at calc(100% - 12px) calc(100% - 12px),#8a8270 3px,#2a2620 4px,transparent 5px)}
+#e1 .szklo{position:relative;height:100%;border-radius:18px;overflow:hidden;background:#0b0703;box-shadow:inset 0 0 80px rgba(0,0,0,.95),inset 0 0 0 3px #000,0 0 0 4px #3e382e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+#e1 .szum{opacity:.13}
+#e1 .skala{position:absolute;left:6%;right:6%;bottom:30px;height:46px;border-top:1px solid var(--amb2);font:11px var(--mono);color:#b98a3c;display:flex;justify-content:space-between;padding-top:6px}
+#e1 .skala::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:repeating-linear-gradient(90deg,var(--amb2) 0 1px,transparent 1px 2%)}
+#e1 .igla{position:absolute;bottom:20px;width:2px;height:60px;background:#ff5a2a;box-shadow:0 0 10px #ff5a2a;left:50%;transition:left 1.2s ease-in-out}
+#e1 .mhz{position:absolute;top:22px;right:28px;font:700 16px var(--mono);color:var(--amb);letter-spacing:.12em}
+#e1 .mhz i{font-style:normal;animation:mig 1s steps(2) infinite}
+#e1 .tytul,#e1 .opis,#e1 .zacznij{position:relative;z-index:2}
+
+/* ---------- 2 · SAM SZUM + DALEKOPIS ---------- */
+#e2{background:#000;gap:28px}
+#e2 .szum{opacity:.22;filter:sepia(1) saturate(2.5) hue-rotate(-12deg) brightness(.75)}
+#e2 .tytul{position:relative;z-index:2;min-height:1.2em}
+#e2 .tytul .kur{animation:mig 1s steps(2) infinite}
+#e2 .tytul.zgrzyt{transform:translateX(3px) skewX(-6deg);filter:blur(.6px)}
+#e2 .linia{position:relative;z-index:2;text-align:center;max-width:90vw;padding:0 12px;font:13px var(--mono);letter-spacing:.22em;color:#b98a3c;min-height:1.4em}
+#e2 .term{position:relative;z-index:2;background:none;border:1px solid var(--amb);color:var(--amb);font:700 20px var(--mono);letter-spacing:.3em;height:64px;padding:0 34px;cursor:pointer;text-shadow:0 0 10px rgba(255,170,50,.9);box-shadow:0 0 18px rgba(255,170,50,.25),inset 0 0 18px rgba(255,170,50,.12)}
+#dzw{display:none;position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:3;font:13px var(--mono);letter-spacing:.25em;color:var(--amb);animation:mig 1.2s steps(2) infinite;white-space:nowrap}
+#e2 .term:hover{background:rgba(255,170,50,.12)}
+#e2 .opis{position:relative;z-index:2;opacity:.85}
+#e2 .linie2{position:absolute;inset:0;pointer-events:none}
+#e2 .linie2::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.4) 2px 3px)}
+
+/* ---------- 3 · RADIOSTACJA NA TLE DYŻURKI (oscyloskop) ---------- */
+#e3{background:#000 url(kadry/dyzurka_ciemna_gra.jpg) center/cover}
+#e3::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,.35),rgba(0,0,0,.9) 75%);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#e3 .panel{position:relative;width:min(92vw,680px);border-radius:18px;padding:22px;background:linear-gradient(145deg,#38342d,#1b1916 60%,#2a2722);border:1px solid #5a5244;box-shadow:inset 0 2px 0 #6e6656,inset 0 -3px 0 #0e0d0b,0 30px 80px #000}
+#e3 .panel::before{content:"";position:absolute;inset:8px;border-radius:13px;pointer-events:none;
+ background:radial-gradient(circle at 9px 9px,#8a8270 2px,#2a2620 3px,transparent 4px),radial-gradient(circle at calc(100% - 9px) 9px,#8a8270 2px,#2a2620 3px,transparent 4px),radial-gradient(circle at 9px calc(100% - 9px),#8a8270 2px,#2a2620 3px,transparent 4px),radial-gradient(circle at calc(100% - 9px) calc(100% - 9px),#8a8270 2px,#2a2620 3px,transparent 4px)}
+#e3 .szklo{position:relative;border-radius:12px;background:#0b0703;padding:26px 20px 18px;box-shadow:inset 0 0 50px rgba(0,0,0,.95),inset 0 0 0 2px #000,0 0 0 3px #3e382e;overflow:hidden;text-align:center}
+#e3 .tytul{font-size:clamp(34px,6.5vw,62px)}
+#e3 canvas.osc{display:block;width:100%;height:90px;margin-top:10px}
+#e3 .dol{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:20px;flex-wrap:wrap}
+#e3 .galka{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6a6356,#1d1b18 70%);box-shadow:0 5px 12px #000,inset 0 0 0 3px #2a2620;position:relative;animation:krec 9s ease-in-out infinite alternate}
+#e3 .galka::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:18px;margin-left:-2px;background:var(--amb);border-radius:2px;box-shadow:0 0 6px var(--amb)}
+@keyframes krec{from{transform:rotate(-70deg)}to{transform:rotate(80deg)}}
+#e3 .diody{display:flex;gap:8px;font:10px var(--mono);color:#b98a3c;letter-spacing:.15em;align-items:center}
+#e3 .diody span{width:9px;height:9px;border-radius:50%;background:#4a300c}#e3 .diody span.z{background:var(--amb);box-shadow:0 0 8px var(--amb)}
+#e3 .opis{position:relative;margin-top:16px;color:#e7cfa0;text-shadow:0 2px 6px #000}
+
+/* ---------- 4 · WYŁĄCZNIK → FILM → ODDALENIE DO EKRANU RADIOSTACJI ---------- */
+#e4{background:radial-gradient(ellipse at center,#1a1712,#000 75%);overflow:hidden}
+#e4 .wl{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#000;cursor:pointer}
+#e4 .wl .plyta{width:150px;height:230px;border-radius:14px;background:linear-gradient(145deg,#3e3a32,#1c1a17);box-shadow:inset 0 2px 0 #6e6656,inset 0 -3px 0 #0e0d0b,0 20px 50px #000;position:relative}
+#e4 .wl .plyta::before{content:"";position:absolute;inset:7px;border-radius:10px;pointer-events:none;background:radial-gradient(circle at 9px 9px,#8a8270 2px,#2a2620 3px,transparent 4px),radial-gradient(circle at calc(100% - 9px) 9px,#8a8270 2px,#2a2620 3px,transparent 4px),radial-gradient(circle at 9px calc(100% - 9px),#8a8270 2px,#2a2620 3px,transparent 4px),radial-gradient(circle at calc(100% - 9px) calc(100% - 9px),#8a8270 2px,#2a2620 3px,transparent 4px)}
+#e4 .wl .gniazdo{position:absolute;left:50%;top:50%;width:54px;height:110px;margin:-55px 0 0 -27px;border-radius:8px;background:#0c0b09;box-shadow:inset 0 3px 8px #000}
+#e4 .wl .dzwignia{position:absolute;left:50%;width:34px;height:62px;margin-left:-17px;top:calc(50% - 4px);border-radius:8px;background:linear-gradient(#5a2e0a,#2a1404);box-shadow:inset 0 2px 0 #9a5a20,0 6px 10px #000;transition:top .12s}
+#e4 .wl.wl_on .dzwignia{top:calc(50% - 58px)}
+#e4 .wl .dioda{position:absolute;left:50%;top:22px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#3a1a08}
+#e4 .wl.wl_on .dioda{background:#ff5a2a;box-shadow:0 0 14px #ff5a2a}
+#e4 .wl .nap{font:700 22px var(--mono);letter-spacing:.4em;color:var(--amb);text-shadow:0 0 8px rgba(255,170,50,.7);animation:mig 1.3s steps(2) infinite}
+/* 29.12 (tata): wyłącznik nie może skakać — najpierw gaśnie w miejscu, pełny ekran wchodzi dopiero w czerni, potem odsłania się film */
+#e4 .wl.znika{opacity:0;transition:opacity .4s 1.1s;pointer-events:none}
+#e4 .wl .plyta4,#e4 .wl .nap{transition:opacity .22s .58s}
+/* 29.12 (tata): prawdziwy przycisk (Flow) — za każdym razem inny z 4, wyłączony i włączony w tym samym miejscu; przed nim obrazek „załóż słuchawki”, też za każdym razem inny */
+#e4 .wl .plyta4{position:relative;width:min(62vh,88vw);aspect-ratio:1}
+#e4 .wl .plyta4 img{position:absolute;inset:0;width:100%;height:100%;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(transparent,#000 5%,#000 84%,transparent 99%);-webkit-mask-composite:source-in;mask-composite:intersect}
+#e4 .wl .plyta4 .wl1{opacity:0;transition:opacity .07s}#e4 .wl.wl_on .plyta4 .wl1{opacity:1}
+#sl4{position:absolute;inset:0;z-index:25;background:#000;cursor:pointer;display:none;opacity:1;transition:opacity .8s}
+#sl4.znika{opacity:0;pointer-events:none}
+#sl4 .reka{transition:none!important;opacity:0!important}#sl4.lap .reka{opacity:1!important;animation:lap4 .42s linear}
+@keyframes lap4{0%{transform:scale(1.22) translate(-2%,1%)}20%{transform:scale(1.1) translate(2%,-1%)}40%{transform:scale(1.16) translate(-1%,-1%)}60%{transform:scale(1.06) translate(1%,1%)}100%{transform:none}}
+#sl4 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.1s}#sl4.jest img{opacity:1}
+#sl4::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(0,0,0,.88) 88%)}
+#sl4 div{position:absolute;left:0;right:0;bottom:7%;z-index:2;text-align:center;font-family:var(--mono);color:#ffc76a;text-shadow:0 0 10px rgba(255,170,50,.6),0 2px 4px #000;opacity:0;transition:opacity 1.1s .3s}#sl4.jest div{opacity:1}
+#sl4 b{display:block;font-size:clamp(22px,4.6vw,60px);letter-spacing:.24em;margin-right:-.24em}/* tata: ręka tylko mignie (.8 s), potem czerń, krzyk urywa się po 1,5 s */#sl4.ciemno img,#sl4.lap.ciemno .reka{opacity:0!important;transition:none!important}#sl4.lap div{opacity:0!important;transition:none}#sl4 span{font-size:clamp(14px,2vw,24px);letter-spacing:.12em;color:#e0c391}
+#e4 .wl.znika .plyta4,#e4 .wl.znika .nap{opacity:0;animation:none}
+#e4 .zacznij:active{transform:none;filter:brightness(1.25)}
+#e4 .panel4{position:relative;width:min(92vw,900px);border-radius:22px;padding:20px 20px 16px;background:linear-gradient(145deg,#3e3a32,#1c1a17 60%,#2a2722);box-shadow:inset 0 2px 0 #6e6656,inset 0 -3px 0 #0e0d0b,0 30px 80px #000;will-change:transform}
+#e4 .panel4::before{content:"";position:absolute;inset:8px;border-radius:16px;pointer-events:none;
+ background:radial-gradient(circle at 10px 10px,#8a8270 3px,#2a2620 4px,transparent 5px),radial-gradient(circle at calc(100% - 10px) 10px,#8a8270 3px,#2a2620 4px,transparent 5px),radial-gradient(circle at 10px calc(100% - 10px),#8a8270 3px,#2a2620 4px,transparent 5px),radial-gradient(circle at calc(100% - 10px) calc(100% - 10px),#8a8270 3px,#2a2620 4px,transparent 5px)}
+#e4 .szklo4{position:relative;aspect-ratio:16/9;max-height:calc(100vh - 260px);margin:0 auto;border-radius:14px;overflow:hidden;background:#0b0703;box-shadow:inset 0 0 0 3px #000,0 0 0 4px #3e382e}
+#e4 .film{position:absolute;inset:0;background:#000}
+#e4 .film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#e4 .film canvas,#e4 .film .zast{display:none}
+@keyframes najazd{from{transform:scale(1.18)}to{transform:scale(1.02)}}
+#e4 .film canvas{position:absolute;inset:0;width:100%;height:100%}
+#e4 .film .zast{position:absolute;left:0;right:0;bottom:8%;text-align:center;font:12px var(--mono);letter-spacing:.2em;color:rgba(255,220,160,.55)}
+#e4 .szum4{opacity:0;transition:opacity .4s}
+#e4 .szklo4.ekranem .szum4{opacity:.2;filter:sepia(1) saturate(2.5) hue-rotate(-12deg) brightness(.75)}
+#e4 .szklo4.ekranem .film{opacity:0;transition:opacity .25s}
+#e4 .cien4{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px rgba(0,0,0,.95);opacity:0;transition:opacity 1.5s}
+#e4 .szklo4.ekranem .cien4,#e4 .szklo4.ekranem::after{opacity:1}
+#e4 .szklo4::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.35) 2px 3px);opacity:0;transition:opacity 1s}
+#e4 .napisy{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#e4 .tytul{font-size:clamp(30px,6vw,70px);min-height:1.2em}
+#e4 .tytul .kur{animation:mig 1s steps(2) infinite}
+#e4 .tytul.zgrzyt{transform:translateX(3px) skewX(-6deg);filter:blur(.6px)}
+#e4 .linia{text-align:center;max-width:92%;font:12px var(--mono);letter-spacing:.2em;color:#b98a3c;min-height:1.4em}
+#e4 .dol4{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;flex-wrap:wrap;opacity:0;transition:opacity 1s}
+#e4 .dol4.widac{opacity:1}
+#e4 .galka{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6a6356,#1d1b18 70%);box-shadow:0 5px 12px #000,inset 0 0 0 3px #2a2620;position:relative;animation:krec 9s ease-in-out infinite alternate}
+#e4 .galka::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:16px;margin-left:-2px;background:var(--amb);border-radius:2px;box-shadow:0 0 6px var(--amb)}
+#e4 .diody{display:flex;gap:8px;font:10px var(--mono);color:#b98a3c;letter-spacing:.15em;align-items:center}
+#e4 .diody span{width:9px;height:9px;border-radius:50%;background:#4a300c}#e4 .diody span.z{background:var(--amb);box-shadow:0 0 8px var(--amb)}
+#e4 .przyc{display:flex;gap:12px;flex-wrap:wrap}
+#e4 .zacznij{height:62px;min-width:200px;font-size:18px}
+#e4 .zacznij.drugi{background:linear-gradient(#4a4438,#2a2620);color:#e8d6b0;box-shadow:inset 0 1px 0 #7a705c,0 6px 0 #0e0d0b,0 10px 22px #000}
+#e4 .zacznij.drugi::before{display:none}
+#e4 .pomin{position:absolute;right:16px;bottom:62px;z-index:30;font:11px var(--mono);letter-spacing:.2em;color:rgba(255,200,120,.6);display:none}
+</style>
+</head>
+<body>
+<div id="wybor">
+ <b>EKRAN STARTOWY</b>
+ <button data-e="1" class="on">1 · CAŁA RADIOSTACJA</button>
+ <button data-e="2">2 · SZUM I DALEKOPIS</button>
+ <button data-e="3">3 · RADIO W DYŻURCE</button>
+ <button data-e="4">4 · FILM → EKRAN RADIOSTACJI</button>
+ <span id="stan"></span>
+ <button id="bWybieram">WYBIERAM TEN</button>
+</div>
+
+<!-- 1 -->
+<div class="ekr on" id="e1">
+ <div class="ramka"><div class="szklo linie">
+  <canvas class="szum" width="320" height="200"></canvas>
+  <div class="mhz"><i>●</i> 37,4 MHz</div>
+  <h1 class="tytul">BIAŁY SZUM</h1>
+  <p class="opis">Przesuwaj palcem — tam świeci latarka. Palec przy krawędzi — Lena obraca głowę. Słuchawki zalecane.</p>
+  <button class="zacznij">ZACZNIJ</button>
+  <div class="skala"><span>34</span><span>35</span><span>36</span><span>37</span><span>38</span><span>39</span><span>40</span></div>
+  <div class="igla" id="igla"></div>
+ </div></div>
+</div>
+
+<!-- 2 -->
+<div class="ekr" id="e2">
+ <canvas class="szum" width="320" height="200"></canvas><div class="linie2"></div>
+ <h1 class="tytul" id="t2"></h1>
+ <div class="linia" id="l2"></div>
+ <div id="dzw">▶ DOTKNIJ EKRANU — WŁĄCZ DŹWIĘK</div>
+ <p class="opis">Przesuwaj palcem — tam świeci latarka. Palec przy krawędzi — Lena obraca głowę. Słuchawki zalecane.</p>
+ <button class="term">[ ZACZNIJ ]</button>
+</div>
+
+<!-- 3 -->
+<div class="ekr" id="e3">
+ <div class="panel"><div class="szklo linie">
+  <h1 class="tytul">BIAŁY SZUM</h1>
+  <canvas class="osc" id="osc" width="600" height="90"></canvas>
+ </div>
+ <div class="dol">
+  <div class="galka"></div>
+  <div class="diody"><span class="z"></span>ZASILANIE <span id="dOdb"></span>ODBIÓR</div>
+  <button class="zacznij">ZACZNIJ</button>
+ </div></div>
+ <p class="opis">Przesuwaj palcem — tam świeci latarka. Palec przy krawędzi — Lena obraca głowę. Słuchawki zalecane.</p>
+</div>
+
+<!-- 4 -->
+<div class="ekr" id="e4">
+ <div class="wl" id="wl4"><div class="plyta4"><img class="wl0" alt=""><img class="wl1" alt=""></div><div class="nap">WŁĄCZ</div></div>
+ <div id="sl4"><img alt=""><img class="reka" alt=""><div><b>ZAŁÓŻ SŁUCHAWKI</b><span>Masz je na uszach? Dotknij ekranu.</span></div></div>
+ <div class="panel4" id="panel4">
+  <div class="szklo4" id="szklo4">
+   <div class="film" id="film4"><video id="wid4" src="../wzorce/intro/intro_film_v2.mp4" playsinline preload="auto"></video><canvas id="snieg4" width="480" height="270"></canvas><div class="zast">[ tu będzie film: postać idzie do radiostacji, odwraca się — trup — i wchodzi ]</div></div>
+   <canvas class="szum szum4" width="320" height="200"></canvas>
+   <div class="cien4"></div>
+   <div class="napisy"><h1 class="tytul" id="t4"></h1><div class="linia" id="l4"></div></div>
+  </div>
+  <div class="dol4" id="dol4">
+   <div class="galka"></div>
+   <div class="diody"><span class="z"></span>ZASILANIE <span class="z"></span>ODBIÓR 37,4</div>
+   <div class="przyc"><button class="zacznij" id="bNowa4">NOWA GRA</button><button class="zacznij drugi" id="bDalej4">GRAJ DALEJ</button></div>
+  </div>
+ </div>
+ <div class="pomin" id="pomin4">DOTKNIJ — POMIŃ INTRO</div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+let nr=localStorage.getItem('bl_start')||'1';
+function pokaz(n){nr=n;localStorage.setItem('bl_start',n);document.querySelectorAll('.ekr').forEach(e=>e.classList.toggle('on',e.id==='e'+n));
+ document.querySelectorAll('#wybor [data-e]').forEach(b=>b.classList.toggle('on',b.dataset.e===n));stop4();if(n==='2')pisz();else{clearTimeout(pT);morseT.forEach(clearTimeout);if(morseOsc){try{morseOsc.stop()}catch(e){}morseOsc=null}}if(n==='4')start4()}
+document.querySelectorAll('#wybor [data-e]').forEach(b=>b.onclick=()=>pokaz(b.dataset.e));
+$('#bWybieram').onclick=()=>fetch('/zapisz_wybory',{method:'POST',body:JSON.stringify({kiedy:new Date().toISOString(),wybory:{'Ekran startowy':nr}})})
+ .then(r=>$('#stan').textContent=r.ok?`Zapisane: propozycja ${nr}`:'Nie udało się zapisać').catch(()=>$('#stan').textContent='Nie udało się zapisać');
+document.querySelectorAll('.zacznij,.term').forEach(b=>b.onclick=()=>{$('#stan').textContent='(tu gra się zaczyna — w podglądzie nic więcej)'});
+
+// szum (biały szum na ekranie) — mały obraz, rozciągnięty
+const szumy=[...document.querySelectorAll('canvas.szum')].map(c=>({c,x:c.getContext('2d'),img:c.getContext('2d').createImageData(c.width,c.height)}));
+function rysujSzum(){for(const s of szumy){if(!s.c.closest('.ekr').classList.contains('on'))continue;const d=s.img.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255|0;d[i]=v;d[i+1]=v*.72|0;d[i+2]=v*.3|0;d[i+3]=255}s.x.putImageData(s.img,0,0)}}
+// igła skali szuka stacji
+function igla(){const l=[50,38,62,45,49.5,49.5];$('#igla').style.left=l[Math.floor(Math.random()*l.length)]+'%'}
+setInterval(igla,1800);
+// ---- dźwięk: ktoś stuka w klawiaturę (syntezowany: trzask klawisza + głuche dobicie) ----
+let AC=null,SZ=null;
+function ac(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate*.2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;SZ=b}if(AC.state==='suspended')AC.resume();return AC}
+function klik(sila=1,spacja=false){if(!AC||AC.state!=='running')return;const a=AC,t=a.currentTime+.005;
+ // trzask klawisza
+ const s=a.createBufferSource();s.buffer=SZ;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=(spacja?1400:2600)+Math.random()*1400;f.Q.value=1.2;const g=a.createGain();
+ g.gain.setValueAtTime(.55*sila,t);g.gain.exponentialRampToValueAtTime(.001,t+.035);s.connect(f);f.connect(g);g.connect(a.destination);s.start(t,Math.random()*.1);s.stop(t+.05);
+ // dobicie do dna
+ const o=a.createOscillator();o.type='sine';o.frequency.setValueAtTime(spacja?95:150+Math.random()*40,t+.012);o.frequency.exponentialRampToValueAtTime(60,t+.07);const g2=a.createGain();
+ g2.gain.setValueAtTime(.0001,t);g2.gain.linearRampToValueAtTime(.35*sila,t+.016);g2.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(g2);g2.connect(a.destination);o.start(t);o.stop(t+.1);
+ // powrót klawisza (cichy drugi trzask)
+ const s2=a.createBufferSource();s2.buffer=SZ;const f2=a.createBiquadFilter();f2.type='highpass';f2.frequency.value=3500;const g3=a.createGain();const t2=t+.06+Math.random()*.03;
+ g3.gain.setValueAtTime(.18*sila,t2);g3.gain.exponentialRampToValueAtTime(.001,t2+.02);s2.connect(f2);f2.connect(g3);g3.connect(a.destination);s2.start(t2,Math.random()*.1);s2.stop(t2+.03)}
+// iPad/przeglądarka nie puści dźwięku bez dotknięcia — wtedy pisanie rusza po pierwszym dotknięciu ekranu
+let czekaNaDotyk=false;
+addEventListener('pointerdown',()=>{ac();if(czekaNaDotyk&&$('#e2').classList.contains('on')){czekaNaDotyk=false;$('#dzw').style.display='none';AC.resume().then(()=>pisz())}},true);
+// ---- druga linijka: ALFABET MORSE'A (radiowy pisk ~650 Hz, każda litera pojawia się, gdy wybrzmi jej znak) ----
+const MORSE={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',
+ 'Ą':'.-.-','Ć':'-.-..','Ę':'..-..','Ł':'.-..-','Ń':'--.--','Ó':'---.','Ś':'...-...','Ź':'--..-.','Ż':'--..-',
+ '0':'-----','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.',',':'--..--','.':'.-.-.-'};
+let morseOsc=null,morseT=[];
+function morse(tekst,el,poKoncu){morseT.forEach(clearTimeout);morseT=[];if(morseOsc){try{morseOsc.stop()}catch(e){}morseOsc=null}
+ const a=AC,J=.05,t0=a.currentTime+.15;let t=t0;
+ const o=a.createOscillator();o.type='sine';o.frequency.value=640;const g=a.createGain();g.gain.value=0;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=640;f.Q.value=2;
+ o.connect(f);f.connect(g);g.connect(a.destination);o.start(t0);morseOsc=o;
+ for(let i=0;i<tekst.length;i++){const ch=tekst[i].toUpperCase(),kod=MORSE[ch];
+  if(kod){for(const z of kod){const d=z==='.'?J:3*J;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.004);g.gain.setValueAtTime(.32,t+d-.004);g.gain.linearRampToValueAtTime(0,t+d);t+=d+J}t+=2*J}
+  else if(ch===' ')t+=4*J; else t+=J;
+  const kiedy=(t-a.currentTime)*1000;morseT.push(setTimeout(()=>el.textContent=tekst.slice(0,i+1),kiedy))}
+ o.stop(t+.2);morseT.push(setTimeout(()=>poKoncu&&poKoncu(),(t-a.currentTime)*1000+400))}
+// dalekopis: tytuł pisze się litera po literze z zakłóceniami
+let pT=null;function pisz(){clearTimeout(pT);morseT.forEach(clearTimeout);if(morseOsc){try{morseOsc.stop()}catch(e){}morseOsc=null}try{ac()}catch(e){}
+ // napis rusza ZAWSZE (nie czeka na dźwięk); dźwięk dołącza, gdy przeglądarka go odblokuje
+ let ruszyl=false;const rusz=()=>{if(ruszyl)return;ruszyl=true;piszDalej()};
+ if(AC&&AC.state==='running')rusz();else{if(AC)AC.resume().then(rusz,rusz);setTimeout(rusz,350);czekaNaDotyk=!(AC&&AC.state==='running')}}
+function piszDalej(){czekaNaDotyk=!(AC&&AC.state==='running');$('#dzw').style.display=czekaNaDotyk?'block':'none';
+ const t='BIAŁY SZUM',L='37,4 MHz · ODBIÓR · …tu stacja Wilcza Przełęcz… odbiór…';let i=0,j=0;const T=$('#t2'),Ln=$('#l2');T.innerHTML='<span class="kur">▌</span>';Ln.textContent='';
+ const krok=()=>{if(i<=t.length){T.innerHTML=t.slice(0,i)+'<span class="kur">▌</span>';if(i>0)klik(1,t[i-1]===' ');if(Math.random()<.3){T.classList.add('zgrzyt');setTimeout(()=>T.classList.remove('zgrzyt'),70)}i++;pT=setTimeout(krok,140+Math.random()*160)}
+  else{pT=setTimeout(()=>morse(L,Ln),700)}};pT=setTimeout(krok,500)}
+// oscyloskop: fala z szumem; co chwilę „łapie” sygnał
+const oc=$('#osc'),ox=oc.getContext('2d');let ft=0;
+function osc(){ft+=.05;const w=oc.width,h=oc.height,sygnal=(Math.sin(ft*.35)>.55);$('#dOdb').className=sygnal?'z':'';
+ ox.fillStyle='rgba(11,7,3,.45)';ox.fillRect(0,0,w,h);ox.strokeStyle='rgba(255,179,64,.95)';ox.shadowColor='#ffb340';ox.shadowBlur=8;ox.lineWidth=2;ox.beginPath();
+ for(let x=0;x<=w;x+=3){const y=h/2+(sygnal?Math.sin(x*.045+ft*4)*h*.32*Math.sin(x*.006+ft):0)+(Math.random()-.5)*(sygnal?6:h*.55);x?ox.lineTo(x,y):ox.moveTo(x,y)}ox.stroke()}
+
+// ================= 4 · WYŁĄCZNIK → FILM → ODDALENIE =================
+let t4=[],wiatr4=null,etap4='';
+function stop4(){t4.forEach(clearTimeout);t4=[];const V=$('#wid4');if(V){V.pause();V.onended=null}if(wiatr4){try{wiatr4.stop()}catch(e){}wiatr4=null}etap4=''}
+function za4(ms,f){t4.push(setTimeout(f,ms))}
+function przelacznik(){if(!AC||AC.state!=='running')return;const a=AC,t=a.currentTime;
+ const s=a.createBufferSource();s.buffer=SZ;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=1800;const g=a.createGain();g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);s.stop(t+.08);
+ const o=a.createOscillator();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(45,t+.15);const g2=a.createGain();g2.gain.setValueAtTime(.6,t);g2.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g2);g2.connect(a.destination);o.start(t);o.stop(t+.22);
+ // brum transformatora
+ const b=a.createOscillator();b.type='sawtooth';b.frequency.value=50;const fb=a.createBiquadFilter();fb.type='lowpass';fb.frequency.value=160;const gb=a.createGain();gb.gain.setValueAtTime(0,t+.05);gb.gain.linearRampToValueAtTime(.08,t+.4);gb.gain.linearRampToValueAtTime(0,t+2.5);b.connect(fb);fb.connect(gb);gb.connect(a.destination);b.start(t);b.stop(t+2.6)}
+function wiatr(){if(!AC||AC.state!=='running')return null;const a=AC,t=a.currentTime;const n=a.createBuffer(1,a.sampleRate*4,a.sampleRate),d=n.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}
+ const s=a.createBufferSource();s.buffer=n;s.loop=true;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=500;f.Q.value=.7;const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55,t+1.5);
+ const lfo=a.createOscillator();lfo.frequency.value=.18;const lg=a.createGain();lg.gain.value=260;lfo.connect(lg);lg.connect(f.frequency);lfo.start(t);
+ s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);s.g=g;return s}
+function trzask(dl=.6,gl=.5){if(!AC||AC.state!=='running')return;const a=AC,t=a.currentTime;const s=a.createBufferSource();s.buffer=SZ;s.loop=true;const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=900;const g=a.createGain();g.gain.setValueAtTime(gl,t);g.gain.exponentialRampToValueAtTime(.001,t+dl);s.connect(f);f.connect(g);g.connect(a.destination);s.start(t);s.stop(t+dl+.05)}
+// śnieg w zamieci (na zewnątrz — tu wolno)
+const sn=$('#snieg4'),sx=sn.getContext('2d'),pl=[...Array(260)].map(()=>({x:Math.random()*480,y:Math.random()*270,v:.6+Math.random()*1.8,r:Math.random()*1.4+.3}));
+function snieg(){sx.clearRect(0,0,480,270);sx.fillStyle='rgba(235,240,250,.8)';for(const p of pl){p.x-=p.v*2.2;p.y+=p.v;if(p.x<0)p.x+=480;if(p.y>270)p.y-=270;sx.beginPath();sx.arc(p.x,p.y,p.r,0,7);sx.fill()}}
+// panel powiększony tak, że ekran wypełnia cały widok
+function zblizenie(on){const P=$('#panel4'),G=$('#szklo4');P.style.transition='none';P.style.transform='none';if(!on)return;
+ const pr=P.getBoundingClientRect(),gr=G.getBoundingClientRect(),k=Math.max(innerWidth/gr.width,innerHeight/gr.height)*1.03;
+ const ox=gr.left-pr.left+gr.width/2,oy=gr.top-pr.top+gr.height/2;P.style.transformOrigin=ox+'px '+oy+'px';
+ P.style.transform=`translate(${innerWidth/2-(gr.left+gr.width/2)}px,${innerHeight/2-(gr.top+gr.height/2)}px) scale(${k})`}
+function koncowy4(){// stan po intrze (też przy pominięciu)
+ stop4();etap4='koniec';$('#wl4').style.display='none';$('#pomin4').style.display='none';const P=$('#panel4');P.style.transition='none';P.style.transform='none';
+ $('#szklo4').classList.add('ekranem');$('#dol4').classList.add('widac');localStorage.setItem('bl_intro_widziane','1');piszW($('#t4'),$('#l4'))}
+// 29.12: gra zapisuje się pod bl_postep_r2 (dawniej bl_postep) — bez tego nie było GRAJ DALEJ, a ZACZNIJ kasowało postęp taty
+const jestZapis4=()=>!!(localStorage.getItem('bl_postep_r2')||localStorage.getItem('bl_postep'));
+function start4(){stop4();etap4='wylacznik';const W=$('#wl4');W.style.display='flex';W.classList.remove('wl_on','znika');$('#szklo4').classList.remove('ekranem');$('#dol4').classList.remove('widac');
+ $('#t4').innerHTML='';$('#l4').textContent='';$('#pomin4').style.display='none';const F=$('#film4');F.style.animation='none';void F.offsetWidth;F.style.animation='';
+ {const jest=jestZapis4();$('#bDalej4').style.display=jest?'':'none';$('#bNowa4').textContent=jest?'NOWA GRA':'ZACZNIJ'}
+ zblizenie(true); sluchawki4()}
+// 29.12 (tata): „za każdym razem jak ktoś wraca do gry” inny obrazek ze słuchawkami i inny przycisk — losowo, nigdy ten sam dwa razy z rzędu.
+// „Ta ręka ma pojawiać się w każdej z opcji, dodaj krzyk”: słuchawki na uszy → dotknięcie → NAGLE ręka obcego + krzyk → przycisk. Dotknięcie jest potrzebne, bo przeglądarka nie puści dźwięku wcześniej.
+const REKI4={sluch1:['sluch1_reka1'],sluch2:['sluch2_reka1'],sluch3:['sluch3_reka1','sluch3_reka2','sluch3_reka3','sluch3_reka4'],sluch4:['sluch4_reka1']};
+const SLUCH4=Object.keys(REKI4),PRZYC4=['przyc1','przyc2','przyc3','przyc4'],KRZYK4=['hf_wrzask_obcego','mag_krzyk_1','mag_krzyk_3','sala_krzyk'];
+const PROBA4=new URLSearchParams(location.search).has('straszak'); let proba4=0; // ?gra=1&straszak=1 — sprawdzanie: wszystkie obrazki po kolei
+function inny4(L,k){const o=localStorage.getItem(k),W=L.length>1?L.filter(x=>x!==o):L,x=W[Math.floor(Math.random()*W.length)];try{localStorage.setItem(k,x)}catch(e){}return x}
+function sluchawki4(){const K='kadry/start/',pr=inny4(PRZYC4,'start_przycisk'),W=$('#wl4'),O=$('#sl4'),I=O.querySelector('img'),R=O.querySelector('.reka');
+ W.querySelector('.wl0').src=K+pr+'_wyl.jpg';W.querySelector('.wl1').src=K+pr+'_wl.jpg';
+ let sl=inny4(SLUCH4,'start_sluchawki'),rk=inny4(REKI4[sl],'start_reka'),kr=inny4(KRZYK4,'start_krzyk');
+ if(PROBA4){const L=SLUCH4.flatMap(x=>REKI4[x].map(r=>[x,r])),i=proba4++;[sl,rk]=L[i%L.length];kr=KRZYK4[i%KRZYK4.length]}
+ etap4='sluchawki';O.classList.remove('znika','jest','lap','ciemno');O.style.display='block';let reka=0,dane=null,czeka=null;
+ fetch('straszaki/'+kr+'.mp3').then(r=>r.arrayBuffer()).then(b=>{dane=b;if(czeka)czeka()}).catch(()=>{});
+ const dalej=()=>{if(etap4!=='sluchawki')return;if(PROBA4)return sluchawki4();etap4='wylacznik';O.classList.add('znika');za4(850,()=>{O.style.display='none'})};
+ const krzyk=()=>{if(!dane){czeka=krzyk;return}czeka=null;AC.decodeAudioData(dane).then(b=>{if(performance.now()-reka>700)return;const s=AC.createBufferSource(),g=AC.createGain(),t=AC.currentTime;s.buffer=b;g.gain.setValueAtTime(.8,t);g.gain.setValueAtTime(.8,t+.95);g.gain.linearRampToValueAtTime(0,t+1.5);s.connect(g);g.connect(AC.destination);s.start();s.stop(t+1.55)}).catch(()=>{})};
+ const lap=()=>{if(reka)return;reka=performance.now();ac();O.classList.add('lap');if(AC.state==='running')krzyk();else AC.resume().then(krzyk,()=>{});za4(800,()=>O.classList.add('ciemno'));za4(1500,dalej)};
+ I.onload=()=>O.classList.add('jest');I.onerror=dalej;
+ O.onclick=e=>{e.stopPropagation();if(etap4!=='sluchawki'||!O.classList.contains('jest'))return;if(!reka){if(R.complete&&R.naturalWidth)lap();else dalej();return}if(performance.now()-reka>1400)dalej()};
+ I.style.objectPosition=R.style.objectPosition=({sluch1:'48%',sluch2:'63%',sluch3:rk==='sluch3_reka2'?'84%':'68%',sluch4:'52%'})[sl]+' 50%'; // wąski ekran (iPad pionowo): ręka zostaje w kadrze
+ R.src=K+rk+'.jpg';I.src=K+sl+'.jpg';if(I.complete&&I.naturalWidth)I.onload()}
+$('#wl4').addEventListener('click',()=>{if(etap4!=='wylacznik')return;etap4='film';ac();
+ const go=()=>{przelacznik();$('#wl4').classList.add('wl_on','znika');setTimeout(()=>window.pelnyPo&&pelnyPo(),860);
+  // FILM (intro_film_v2.mp4, ~12 s, z własnym dźwiękiem) → po końcu filmu: trzask → ODDALENIE do ekranu radiostacji
+  const V=$('#wid4');V.currentTime=0;V.muted=false;V.volume=0;let D=12500;za4(300,()=>{V.currentTime=0;V.volume=1}); /* przycisk świeci .6 s, film liczy się od nowa, gdy zgaśnie */
+  const odd=()=>{if(etap4!=='film')return;etap4='twarz';t4.forEach(clearTimeout);t4=[];ac();if(!krzykBuf)fetch('straszaki/krzyk_kobiety.mp3').then(r=>r.arrayBuffer()).then(a=>AC.decodeAudioData(a)).then(b=>krzykBuf=b).catch(()=>{});
+   dalejOdd()}; // tata 11.12: twarz z krzykiem dopiero po kliknięciu ZACZNIJ
+  const dalejOdd=()=>{
+   za4(0,()=>{trzask(.5,.45);const P=$('#panel4');P.style.transition='transform 2.8s cubic-bezier(.55,0,.25,1)';P.style.transform='none';
+});
+   za4(2200,()=>{trzask(.35,.35);$('#szklo4').classList.add('ekranem')});
+   za4(3000,()=>{etap4='napisy';$('#pomin4').style.display='none';localStorage.setItem('bl_intro_widziane','1');piszW($('#t4'),$('#l4'),()=>{})});
+   za4(4500,()=>$('#dol4').classList.add('widac'))};
+  V.onended=odd; V.play().catch(()=>{V.muted=true;V.play().catch(()=>{})});
+  /* 29.12 (tata): intro można pominąć zawsze, także za pierwszym razem */ za4(1200,()=>$('#pomin4').style.display='block');
+  za4(D+1500,odd)};
+ if(AC.state==='running')go();else AC.resume().then(go,go)});
+$('#e4').addEventListener('click',e=>{if(etap4==='film'&&$('#pomin4').style.display==='block'&&!e.target.closest('#wl4'))koncowy4()});
+addEventListener('resize',()=>{if(etap4==='sluchawki'||etap4==='wylacznik'||etap4==='film')zblizenie(true)});
+$('#bNowa4').onclick=$('#bDalej4').onclick=()=>{$('#stan').textContent='(tu gra się zaczyna — w podglądzie nic więcej)'};
+// pisanie tytułu + Morse w dowolnym miejscu
+function piszW(T,Ln,poKoncu){clearTimeout(pT);const t='BIAŁY SZUM',L='37,4 MHz · ODBIÓR · …tu stacja Wilcza Przełęcz… odbiór…';let i=0;T.innerHTML='<span class="kur">▌</span>';Ln.textContent='';
+ const krok=()=>{if(i<=t.length){T.innerHTML=t.slice(0,i)+'<span class="kur">▌</span>';if(i>0)klik(1,t[i-1]===' ');if(Math.random()<.3){T.classList.add('zgrzyt');setTimeout(()=>T.classList.remove('zgrzyt'),70)}i++;pT=setTimeout(krok,140+Math.random()*160)}
+  else{pT=setTimeout(()=>{if(AC&&AC.state==='running')morse(L,Ln,poKoncu);else Ln.textContent=L},700)}};pT=setTimeout(krok,400)}
+(function petla(){rysujSzum();if($('#e4').classList.contains('on')&&etap4!=='koniec'&&etap4!=='napisy')snieg();if($('#e3').classList.contains('on'))osc();requestAnimationFrame(petla)})();
+if(!new URLSearchParams(location.search).has('gra'))pokaz(nr); // w grze start idzie raz, niżej (inaczej losowało obrazek dwa razy)
+// W GRZE (start_warianty.html?gra=1 w ramce gry): tylko intro 4, przyciski uruchamiają grę
+if(new URLSearchParams(location.search).has('gra')){$('#wybor').style.display='none';
+ const st=document.createElement('style');st.textContent='.ekr{padding-top:0}';document.head.appendChild(st);
+ pokaz('4');
+ // tata 11.12: gra od razu na PEŁNYM EKRANIE (po kliknięciu WŁĄCZ), a po ZACZNIJ / GRAJ DALEJ: jumpscare — twarz + krzyk kobiety — i dopiero dyżurka
+ const pelny=()=>{try{const d=parent.document;if(!d.fullscreenElement&&d.documentElement.requestFullscreen)d.documentElement.requestFullscreen().then(()=>{parent.__fs='ok'}).catch(e=>{parent.__fs='err '+e.message})}catch(e){}};
+ $('#wl4').addEventListener('click',()=>{ac();if(!krzykBuf)fetch('straszaki/krzyk_kobiety.mp3').then(r=>r.arrayBuffer()).then(a=>AC.decodeAudioData(a)).then(b=>krzykBuf=b).catch(()=>{})},true);
+ window.pelnyPo=pelny;
+ let ruszylo=false;
+ const ruszaj=co=>{if(ruszylo)return;ruszylo=true;pelny();ac();if(AC.state!=='running')AC.resume();twarzNaKoniec(()=>parent.postMessage({bs:co},'*'))};
+ let pewne=0;$('#bNowa4').onclick=()=>{const b=$('#bNowa4');if(jestZapis4()&&!pewne){pewne=1;b.textContent='SKASOWAĆ POSTĘP?';b.style.letterSpacing='.08em';setTimeout(()=>{if(!ruszylo){pewne=0;b.textContent='NOWA GRA';b.style.letterSpacing=''}},5000);return}ruszaj('nowa')};$('#bDalej4').onclick=()=>ruszaj('dalej')}
+</script>
+<div id="twarzKon" style="position:fixed;inset:0;z-index:99;background:#000;display:none"><img id="twarzKonImg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0"></div>
+<style>@keyframes szarpTw{0%{transform:scale(1.2)}25%{transform:scale(1.3) translate(-2%,1%)}50%{transform:scale(1.15) translate(2%,-1%)}75%{transform:scale(1.28) translate(-1%,-2%)}100%{transform:scale(1.22) translate(1%,1%)}}</style>
+<script>
+// KONIEC INTRA (tata 10.12: filmik → sekunda czerni → NAGLE twarz z krzykiem kobiety), za każdym razem inna twarz
+const TWARZE_KON=['twarz_1_krzyk','twarz_3_telewizor','twarz_4_pol_obcy','twarz_5_z_szumu'];
+TWARZE_KON.forEach(f=>{new Image().src='../wzorce/intro/twarze/'+f+'.png'});
+let krzykBuf=null;
+function twarzNaKoniec(potem){const O=document.getElementById('twarzKon'),I=document.getElementById('twarzKonImg');
+ let n=(+localStorage.getItem('bl_twarz_nr')||0)%TWARZE_KON.length;localStorage.setItem('bl_twarz_nr',n+1);
+ I.src='../wzorce/intro/twarze/'+TWARZE_KON[n]+'.png';I.style.opacity=0;I.style.animation='none';O.style.display='block';
+ if(!krzykBuf&&AC)fetch('straszaki/krzyk_kobiety.mp3').then(r=>r.arrayBuffer()).then(a=>AC.decodeAudioData(a)).then(b=>krzykBuf=b).catch(()=>{});
+ setTimeout(()=>{I.style.transition='none';I.style.opacity=1;I.style.animation='szarpTw .1s steps(2) infinite';
+  try{if(krzykBuf){const s=AC.createBufferSource();s.buffer=krzykBuf;const g=AC.createGain();g.gain.value=1;s.connect(g).connect(AC.destination);s.start()}trzask(.5,.6)}catch(e){}
+  if(navigator.vibrate)try{navigator.vibrate([150,50,250])}catch(e){}},1000);
+ setTimeout(()=>{I.style.transition='opacity .25s';I.style.opacity=0},2000);
+ setTimeout(()=>{I.style.animation='none';O.style.display='none';potem()},2400)}
+</script>
+</body>
+</html>
