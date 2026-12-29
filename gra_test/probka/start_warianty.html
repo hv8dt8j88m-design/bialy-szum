@@ -83,11 +83,23 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;user-select:none;
 #e4 .wl.wl_on .dzwignia{top:calc(50% - 58px)}
 #e4 .wl .dioda{position:absolute;left:50%;top:22px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#3a1a08}
 #e4 .wl.wl_on .dioda{background:#ff5a2a;box-shadow:0 0 14px #ff5a2a}
-#e4 .wl .nap{font:700 15px var(--mono);letter-spacing:.4em;color:var(--amb);text-shadow:0 0 8px rgba(255,170,50,.7);animation:mig 1.3s steps(2) infinite}
+#e4 .wl .nap{font:700 22px var(--mono);letter-spacing:.4em;color:var(--amb);text-shadow:0 0 8px rgba(255,170,50,.7);animation:mig 1.3s steps(2) infinite}
 /* 29.12 (tata): wyłącznik nie może skakać — najpierw gaśnie w miejscu, pełny ekran wchodzi dopiero w czerni, potem odsłania się film */
-#e4 .wl.znika{opacity:0;transition:opacity .4s .8s;pointer-events:none}
-#e4 .wl .plyta,#e4 .wl .nap{transition:opacity .22s .28s}
-#e4 .wl.znika .plyta,#e4 .wl.znika .nap{opacity:0;animation:none}
+#e4 .wl.znika{opacity:0;transition:opacity .4s 1.1s;pointer-events:none}
+#e4 .wl .plyta4,#e4 .wl .nap{transition:opacity .22s .58s}
+/* 29.12 (tata): prawdziwy przycisk (Flow) — za każdym razem inny z 4, wyłączony i włączony w tym samym miejscu; przed nim obrazek „załóż słuchawki”, też za każdym razem inny */
+#e4 .wl .plyta4{position:relative;width:min(62vh,88vw);aspect-ratio:1}
+#e4 .wl .plyta4 img{position:absolute;inset:0;width:100%;height:100%;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(transparent,#000 5%,#000 84%,transparent 99%);-webkit-mask-composite:source-in;mask-composite:intersect}
+#e4 .wl .plyta4 .wl1{opacity:0;transition:opacity .07s}#e4 .wl.wl_on .plyta4 .wl1{opacity:1}
+#sl4{position:absolute;inset:0;z-index:25;background:#000;cursor:pointer;display:none;opacity:1;transition:opacity .8s}
+#sl4.znika{opacity:0;pointer-events:none}
+#sl4 .reka{transition:none!important;opacity:0!important}#sl4.lap .reka{opacity:1!important;animation:lap4 .42s linear}
+@keyframes lap4{0%{transform:scale(1.22) translate(-2%,1%)}20%{transform:scale(1.1) translate(2%,-1%)}40%{transform:scale(1.16) translate(-1%,-1%)}60%{transform:scale(1.06) translate(1%,1%)}100%{transform:none}}
+#sl4 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.1s}#sl4.jest img{opacity:1}
+#sl4::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(0,0,0,.88) 88%)}
+#sl4 div{position:absolute;left:0;right:0;bottom:7%;z-index:2;text-align:center;font-family:var(--mono);color:#ffc76a;text-shadow:0 0 10px rgba(255,170,50,.6),0 2px 4px #000;opacity:0;transition:opacity 1.1s .3s}#sl4.jest div{opacity:1}
+#sl4 b{display:block;font-size:clamp(22px,4.6vw,60px);letter-spacing:.24em;margin-right:-.24em}#sl4 span{font-size:clamp(14px,2vw,24px);letter-spacing:.12em;color:#e0c391}
+#e4 .wl.znika .plyta4,#e4 .wl.znika .nap{opacity:0;animation:none}
 #e4 .zacznij:active{transform:none;filter:brightness(1.25)}
 #e4 .panel4{position:relative;width:min(92vw,900px);border-radius:22px;padding:20px 20px 16px;background:linear-gradient(145deg,#3e3a32,#1c1a17 60%,#2a2722);box-shadow:inset 0 2px 0 #6e6656,inset 0 -3px 0 #0e0d0b,0 30px 80px #000;will-change:transform}
 #e4 .panel4::before{content:"";position:absolute;inset:8px;border-radius:16px;pointer-events:none;
@@ -173,7 +185,8 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;user-select:none;
 
 <!-- 4 -->
 <div class="ekr" id="e4">
- <div class="wl" id="wl4"><div class="plyta"><div class="dioda"></div><div class="gniazdo"></div><div class="dzwignia"></div></div><div class="nap">WŁĄCZ</div></div>
+ <div class="wl" id="wl4"><div class="plyta4"><img class="wl0" alt=""><img class="wl1" alt=""></div><div class="nap">WŁĄCZ</div></div>
+ <div id="sl4"><img alt=""><img class="reka" alt=""><div><b>ZAŁÓŻ SŁUCHAWKI</b><span>W tej grze trzeba słuchać.</span></div></div>
  <div class="panel4" id="panel4">
   <div class="szklo4" id="szklo4">
    <div class="film" id="film4"><video id="wid4" src="../wzorce/intro/intro_film_v2.mp4" playsinline preload="auto"></video><canvas id="snieg4" width="480" height="270"></canvas><div class="zast">[ tu będzie film: postać idzie do radiostacji, odwraca się — trup — i wchodzi ]</div></div>
@@ -279,11 +292,24 @@ function koncowy4(){// stan po intrze (też przy pominięciu)
 function start4(){stop4();etap4='wylacznik';const W=$('#wl4');W.style.display='flex';W.classList.remove('wl_on','znika');$('#szklo4').classList.remove('ekranem');$('#dol4').classList.remove('widac');
  $('#t4').innerHTML='';$('#l4').textContent='';$('#pomin4').style.display='none';const F=$('#film4');F.style.animation='none';void F.offsetWidth;F.style.animation='';
  $('#bDalej4').style.display=localStorage.getItem('bs_postep')?'':'none';$('#bNowa4').textContent=localStorage.getItem('bs_postep')?'NOWA GRA':'ZACZNIJ';
- zblizenie(true)}
+ zblizenie(true); sluchawki4()}
+// 29.12 (tata): „za każdym razem jak ktoś wraca do gry” inny obrazek ze słuchawkami i inny przycisk — losowo, ale nigdy ten sam dwa razy z rzędu
+const SLUCH4=['sluch1','sluch2','sluch3','sluch4'],PRZYC4=['przyc1','przyc2','przyc3','przyc4'],REKI4=['sluch3_reka1','sluch3_reka2','sluch3_reka3','sluch3_reka4'];let wrzaskR=null;
+function inny4(L,k){const o=localStorage.getItem(k),W=L.filter(x=>x!==o),x=W[Math.floor(Math.random()*W.length)];try{localStorage.setItem(k,x)}catch(e){}return x}
+function sluchawki4(){const K='kadry/start/',pr=inny4(PRZYC4,'start_przycisk'),W=$('#wl4'),O=$('#sl4'),I=O.querySelector('img');
+ W.querySelector('.wl0').src=K+pr+'_wyl.jpg';W.querySelector('.wl1').src=K+pr+'_wl.jpg';
+ etap4='sluchawki';O.classList.remove('znika','jest');O.style.display='block';let bylo=false;
+ const dalej=()=>{if(etap4!=='sluchawki')return;etap4='wylacznik';O.classList.add('znika');za4(850,()=>{O.style.display='none'})};
+ // 29.12 (tata): obrazek 3 to też straszak — najpierw spokojny, potem NAGLE ręka obcego w świetle latarki (za każdym razem inna z 4); dotknięcie wcześniej = ręka od razu
+ const sl=inny4(SLUCH4,'start_sluchawki'),R=O.querySelector('.reka');let reka=0;O.classList.remove('lap');R.removeAttribute('src');
+ if(sl==='sluch3'){R.src=K+inny4(REKI4,'start_reka')+'.jpg';if(!wrzaskR)fetch('straszaki/hf_wrzask_obcego.mp3').then(r=>r.arrayBuffer()).then(b=>new OfflineAudioContext(1,1,44100).decodeAudioData(b)).then(b=>wrzaskR=b).catch(()=>{})}
+ const lap=()=>{if(etap4!=='sluchawki'||reka)return;reka=performance.now();O.classList.add('lap');ac();const gr=()=>{if(!wrzaskR||performance.now()-reka>400)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=wrzaskR;g.gain.value=.75;s.connect(g);g.connect(AC.destination);s.start()};if(AC.state==='running')gr();else AC.resume().then(gr,()=>{});za4(3600,dalej)};
+ I.onload=()=>{if(bylo)return;bylo=true;O.classList.add('jest');if(sl==='sluch3')za4(3400,()=>R.complete&&R.naturalWidth?lap():dalej());else za4(5500,dalej)};I.onerror=dalej;za4(9000,()=>{if(!bylo)dalej()});
+ O.onclick=e=>{e.stopPropagation();if(sl==='sluch3'&&!reka&&R.complete&&R.naturalWidth)return lap();if(reka&&performance.now()-reka<900)return;dalej()};I.src=K+sl+'.jpg'}
 $('#wl4').addEventListener('click',()=>{if(etap4!=='wylacznik')return;etap4='film';ac();
- const go=()=>{przelacznik();$('#wl4').classList.add('wl_on','znika');setTimeout(()=>window.pelnyPo&&pelnyPo(),560);
+ const go=()=>{przelacznik();$('#wl4').classList.add('wl_on','znika');setTimeout(()=>window.pelnyPo&&pelnyPo(),860);
   // FILM (intro_film_v2.mp4, ~12 s, z własnym dźwiękiem) → po końcu filmu: trzask → ODDALENIE do ekranu radiostacji
-  const V=$('#wid4');V.currentTime=0;V.muted=false;V.volume=1;let D=12200;
+  const V=$('#wid4');V.currentTime=0;V.muted=false;V.volume=0;let D=12500;za4(300,()=>{V.currentTime=0;V.volume=1}); /* przycisk świeci .6 s, film liczy się od nowa, gdy zgaśnie */
   const odd=()=>{if(etap4!=='film')return;etap4='twarz';t4.forEach(clearTimeout);t4=[];ac();if(!krzykBuf)fetch('straszaki/krzyk_kobiety.mp3').then(r=>r.arrayBuffer()).then(a=>AC.decodeAudioData(a)).then(b=>krzykBuf=b).catch(()=>{});
    dalejOdd()}; // tata 11.12: twarz z krzykiem dopiero po kliknięciu ZACZNIJ
   const dalejOdd=()=>{
@@ -297,7 +323,7 @@ $('#wl4').addEventListener('click',()=>{if(etap4!=='wylacznik')return;etap4='fil
   za4(D+1500,odd)};
  if(AC.state==='running')go();else AC.resume().then(go,go)});
 $('#e4').addEventListener('click',e=>{if(etap4==='film'&&$('#pomin4').style.display==='block'&&!e.target.closest('#wl4'))koncowy4()});
-addEventListener('resize',()=>{if(etap4==='wylacznik'||etap4==='film')zblizenie(true)});
+addEventListener('resize',()=>{if(etap4==='sluchawki'||etap4==='wylacznik'||etap4==='film')zblizenie(true)});
 $('#bNowa4').onclick=$('#bDalej4').onclick=()=>{$('#stan').textContent='(tu gra się zaczyna — w podglądzie nic więcej)'};
 // pisanie tytułu + Morse w dowolnym miejscu
 function piszW(T,Ln,poKoncu){clearTimeout(pT);const t='BIAŁY SZUM',L='37,4 MHz · ODBIÓR · …tu stacja Wilcza Przełęcz… odbiór…';let i=0;T.innerHTML='<span class="kur">▌</span>';Ln.textContent='';
