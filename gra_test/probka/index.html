@@ -7,7 +7,7 @@
 #przyc{bottom:58px!important;align-items:flex-start!important}#prolog .po{bottom:52px!important}</style>
 <script>
 // ZAPIS W INTERNECIE: każda zmiana zapisu gry (localStorage bs_*) leci na serwer; miejsce zapisu = klucz z linku + gracz
-(()=>{ const K=localStorage.getItem('chm_klucz'),GR=localStorage.getItem('chm_gracz'); if(!K||!GR||/[?&](miejsce|straszak|test)=/.test(location.search))return;
+(()=>{ const K=localStorage.getItem('chm_klucz'),GR=localStorage.getItem('chm_gracz'); if(!K||!GR||/[?&](miejsce|straszak|test|proba)=/.test(location.search))return;
  let t=0,wToku=false,jeszcze=false; const S=Storage.prototype,si=S.setItem,ri=S.removeItem;
  const paczka=()=>{const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('bs_'))d[k]=localStorage.getItem(k)}return d};
  const wyslij=async(koniec)=>{ if(localStorage.getItem('chm_brudne')!=='1')return; if(wToku){jeszcze=true;return} wToku=true; const zn=localStorage.getItem('chm_zmiana');
@@ -1268,9 +1268,9 @@ function lunetaWidok(){ // tata 10.12: prawdziwy film z Flow — Lena patrzy, na
 function pojawienieMig(){ const zt=(G.tasmaDo||0)-performance.now(), tm=G.tasmaMsc||'sala'; if(MSC===tm&&zt>0){clearTimeout(G.pojCzeka);G.pojCzeka=setTimeout(()=>{if(MSC===tm)pojawienieMig()},zt+50);return} // 28.12: straszak czeka, aż skończy się nagranie z taśmy
  if(TT.bezStr||S.zdarzenie||S.wyskok||S.awaria||!POJAW[MSC]||W!=='A')return; if(zajeta()||wKliku()){czekaj1(pojawienieMig);return}
  const pt=S.pojTrwa=performance.now(); S.zdarzenie=true; pojGotuj(); pojSzykuj();
- { const juz=()=>{ blyskPojaw(110); wstrzas(); if(navigator.vibrate)try{navigator.vibrate([120,40,200])}catch(e){} }; pojaw.decode?pojaw.decode().then(juz,juz):juz() }
+ { const juz=()=>{ blyskPojaw(110); S.pojTekst=(POJAW[MSC]||{}).poj; /* opis do TEJ postaci, nie do następnej */ wstrzas(); if(navigator.vibrate)try{navigator.vibrate([120,40,200])}catch(e){} }; pojaw.decode?pojaw.decode().then(juz,juz):juz() }
  setTimeout(()=>{ if(!POJAW[MSC]||!POJAW[MSC].dz)dzwiek('dudnienie'); panikaPlus(.3) },500);
- setTimeout(()=>{ if(S.pojTrwa!==pt)return; S.pojTrwa=0; S.zdarzenie=false; napis(MSC==='korytarz'?'Tam… w drzwiach… ktoś stał?':MSC==='generatornia'?'W przejściu… w mgle… coś stało. Wysokie. Za wysokie.':POJAW[MSC]&&POJAW[MSC].poj?POJAW[MSC].poj:POKOJE[MSC]?POKOJE[MSC].poj:'Za szybą… ktoś był. Przy samym oknie.',3200) },3000);
+ setTimeout(()=>{ if(S.pojTrwa!==pt)return; S.pojTrwa=0; S.zdarzenie=false; napis(MSC==='korytarz'?'Tam… w drzwiach… ktoś stał?':MSC==='generatornia'?'W przejściu… w mgle… coś stało. Wysokie. Za wysokie.':S.pojTekst?S.pojTekst:POKOJE[MSC]?POKOJE[MSC].poj:'Za szybą… ktoś był. Przy samym oknie.',3200) },3000);
 }
 // ZANIK PRĄDU: miganie → ciemność → w świetle latarki coś stoi; poświecisz za długo — rusza na ciebie
 function zanikPradu(){ if(TT.bezStr||S.zdarzenie||S.wyskok||S.awaria||!S.swiatlo)return; if(zajeta()||wKliku()){czekaj1(zanikPradu);return}
@@ -2789,8 +2789,14 @@ const TEKSTY_DRO={
  rSwiatlo:'Światło w skale. Schron. Mruga. Trzy razy krótko, trzy długo, trzy krótko.',
  rSkuter:'Skuter naszej wyprawy. Kluczyk w stacyjce, bak pełny. Marek nie musiał iść dalej pieszo. A jednak poszedł.',
 };
-function wejscieDro(){ pojSzykuj(); if(S.droMin){const o=S.droMin;S.droMin=0;zapiszPostep();napis('Ogrzewacz w rękawicy, łyk herbaty. Szłam od tyczki do tyczki, '+o+' minut. Za plecami ktoś szedł moim śladem. Nie odwróciłam się.',5600);setTimeout(()=>{if(MSC==='droga'&&!S.wyskok&&!zajeta()&&!S.wizja)wejscieDro()},5900);return} if(!G.x_bylDro){G.x_bylDro=1;napis('Połowa drogi. Dalej lód jest pęknięty. Szczelina, a na dnie coś niebieskiego. Światło schronu widać już za nią.',5600)} else napis('Droga do schronu. Wiatr zasypuje moje ślady. Tylko moje.',2600) }
+function wejscieDro(){ pojSzykuj(); if(S.droMin){const o=S.droMin;S.droMin=0;zapiszPostep();napis('Ogrzewacz w rękawicy, łyk herbaty. Szłam od tyczki do tyczki, '+o+' minut. Za plecami ktoś szedł moim śladem. Nie odwróciłam się.',5600);setTimeout(()=>{if(MSC==='droga'&&!S.wyskok&&!S.zdarzenie&&!zajeta()&&!S.wizja)wejscieDro()},10500);return} if(!G.x_bylDro){G.x_bylDro=1;napis('Połowa drogi. Dalej lód jest pęknięty. Szczelina, a na dnie coś niebieskiego. Światło schronu widać już za nią.',5600)} else napis('Droga do schronu. Wiatr zasypuje moje ślady. Tylko moje.',2600) }
 // 29.12 (tata: „nic się nie pojawia”): gdy szczelina i skrzynka zrobione, KONIEC ROZDZIAŁU 1 przychodzi sam po 6 s na drodze (prawa krawędź też działa)
+// 29.12 (tata): „przy skuterze nie pojawił się straszak” — zawsze chwilę po wejściu na drogę, potem znowu po 25–35 s i dalej co 45–70 s (na zmianę: zamarznięty człowiek / czarny obcy)
+// tata: „przy maszcie też jakoś rzadko” — ten sam rytm przy maszcie: pierwszy 4–9 s po wejściu, potem jak na drodze; w czasie zadania czeka i nie wyskakuje w sekundzie jego zamknięcia
+let strMsc='',strNast=0,strIle=0;
+setInterval(()=>{ if(!G||$('#start')||!['droga','zewnatrz'].includes(MSC)){strMsc='';return} if(przechodze||/[?&]straszak=/.test(location.search))return; const t=performance.now(); if(strMsc!==MSC){strMsc=MSC;strIle=0;strNast=t+(MSC==='droga'?2600:4000+Math.random()*5000);return}
+ if(zajeta()||wKliku()||S.wyskok||S.zdarzenie||S.wizja){strNast=Math.max(strNast,t+2500);return} if(t<strNast||TT.bezStr||S.awaria||$('#koniecR'))return;
+ strIle++; strNast=t+(strIle===1?25000+Math.random()*10000:45000+Math.random()*25000); G.nastLos=t+120000; pojawienieMig() },250);
 let konT=0;
 setInterval(()=>{ if(ROZDZ2||!G)return; if(MSC!=='droga'){konT=0;return} if(konT<0||!G.z_szczelina||!G.x_skuterSkrz||S.wyskok||S.zdarzenie||zajeta()||/[?&]straszak=/.test(location.search))return; konT+=.5; if(konT>=1.5){konT=-1;G.x_koniecR1=1;koniecRozdzialu();zapiszPostep()} },500);
 function doSchronuPrzez(){ if(G.z_szczelina&&!G.x_bylSch&&(!ROZDZ2||!G.x_koniecR1)){ if(!G.x_skuterSkrz){napis('Zanim pójdę dalej: przy skuterze leży skrzynka. Może są w niej baterie.',4800);return} G.x_koniecR1=1;koniecRozdzialu();zapiszPostep();return} if(G.z_szczelina||G.x_bylSch){przejdz('schron');return} klikDro('rSzczelina') }
@@ -2854,7 +2860,7 @@ setInterval(rysPij,400);
 
 // ZAPIS POSTĘPU (gra pamięta po wyjściu; ekran startowy: NOWA GRA / GRAJ DALEJ)
 let zapOst='',zapOd=0;
-function zapiszPostep(auto){if(window.__TRYB_TEST||$('#start')||/[?&](miejsce|straszak)=/.test(location.search))return;try{const stan=JSON.stringify({msc:MSC,plecak:PLECAK,zrob:[...ZROB],nowe:[...NOWE],odkryte:ZAD.filter(z=>!z.ukryte).map(z=>z.id),genTank:G.genTank,genPelny:G.genPelny,bylGen:!!G.bylGen,
+function zapiszPostep(auto){if(window.__TRYB_TEST||$('#start')||/[?&](miejsce|straszak|proba)=/.test(location.search))return;try{const stan=JSON.stringify({msc:MSC,plecak:PLECAK,zrob:[...ZROB],nowe:[...NOWE],odkryte:ZAD.filter(z=>!z.ukryte).map(z=>z.id),genTank:G.genTank,genPelny:G.genPelny,bylGen:!!G.bylGen,
   kuc:{maNafte:G.maNafte||0,kodMag:G.kodMag||0,bylKuc:G.bylKuc||0,bylMag:G.bylMag||0,skrzynka:G.skrzynka||0,szafkaGan:G.szafkaGan||0,kucBaterie:G.kucBaterie||0,kucTermos:G.kucTermos||0,magFiltr:G.magFiltr||0,kucOkno:G.kucOkno||0,bylPok:G.bylPok||0,bylLaz:G.bylLaz||0,bylStr:G.bylStr||0,kodSejf:G.kodSejf||'',sejf:G.sejf||0,kartoteka:G.kartoteka||0,splyczka:G.splyczka||0,nadBezp:G.nadBezp||0,sos:G.sos||0,lazLustro:G.lazLustro||0,lazZaslona:G.lazZaslona||0,pokOkno:G.pokOkno||0,strLuneta:G.strLuneta||0,lampa:G.lampa||0,wyciek:G.wyciek||0,bylHal:G.bylHal||0,bylSal:G.bylSal||0,halZb:G.halZb||0,salMon:G.salMon||0,koniec1:G.koniec1||0},zz:Object.fromEntries(Object.entries(G).filter(([k])=>k.startsWith('z_')||k.startsWith('wz_')||k.startsWith('x_')||k==='mapaNafta'))}); if(auto===true&&stan===zapOst)return; localStorage.setItem(ZAPIS,'{"kiedy":"'+new Date().toISOString()+'",'+stan.slice(1)); zapOst=stan}catch(e){}}
 // 29.12 (tata): „zapis musi się robić na bieżąco po każdej akcji” — co 2 s, gdy coś się zmieniło, i przy zamknięciu / przeładowaniu strony. Nigdy przed wejściem do gry (ekran startowy nie może nadpisać zapisu).
 const zapisAuto=()=>{ if($('#start')){zapOd=0;return} if(!zapOd)zapOd=performance.now(); if(performance.now()-zapOd<4500||przechodze||$('#prolog'))return; zapiszPostep(true) };
@@ -3066,7 +3072,7 @@ function prolog(potem){ const byloZd=S.zdarzenie; S.filmPelny=true; S.zdarzenie=
  p.addEventListener('pointerdown',e=>e.stopPropagation());
  p.onclick=e=>{e.stopPropagation();dalej()}; p.querySelector('.po').onclick=e=>{e.stopPropagation();zamknij()};
  strona() }
-function wczytajPostep(){ let p=null; try{p=JSON.parse(localStorage.getItem(ZAPIS)); if(!TRYB_T){const q=JSON.parse(localStorage.getItem('bs_postep')); if(q&&(!p||(q.kiedy||'')>(p.kiedy||'')))p=q}}catch(e){} if(!p)return null; /* nowszy z dwóch zapisów */
+function wczytajPostep(gotowy){ let p=gotowy||null; if(!p)try{p=JSON.parse(localStorage.getItem(ZAPIS)); if(!TRYB_T){const q=JSON.parse(localStorage.getItem('bs_postep')); if(q&&(!p||(q.kiedy||'')>(p.kiedy||'')))p=q}}catch(e){} if(!p)return null; /* nowszy z dwóch zapisów */
  PLECAK.splice(0,PLECAK.length,...p.plecak); ZROB.clear(); (p.zrob||[]).forEach(x=>ZROB.add(x)); NOWE.clear(); (p.nowe||[]).forEach(x=>NOWE.add(x));
  ZAD.forEach(z=>{if((p.odkryte||[]).includes(z.id))z.ukryte=false}); G.genTank=!!p.genTank; G.genPelny=!!p.genPelny; G.bylGen=p.bylGen?1:0; G.maNafte=PLECAK.includes('nafta')||(p.kuc&&p.kuc.maNafte)?1:0;
  if(p.kuc)Object.assign(G,p.kuc); if(p.zz)Object.assign(G,p.zz); if(G.lampa)PRZ.lampa_naftowa.n='Lampa naftowa (pali się)'; if(G.kodMag){const zm=ZAD.find(x=>x.id==='magazyn');zm.j='Kod: '+G.kodMag+'. Magazyn: korytarz, drzwi po lewej.'}
@@ -3080,6 +3086,12 @@ addEventListener('message',e=>{ const d=e.data; if(!d||!d.bs||!$('#start'))retur
  else if(p)setTimeout(()=>napis('Wracam. Dyżurka. Radio wciąż szumi.',5000),900);
  else prolog(()=>setTimeout(()=>napis(WSTEP_KROTKI,6000),900));
 });
+// 29.12 (tata: „daj mi 2 stany gry”): ?proba=sos | schron — gotowy stan z probka/stany/*.json, tylko w wersji taty; niczego nie zapisuje
+{ const pr=new URLSearchParams(location.search).get('proba'); if(/^(sos|schron)$/.test(pr)&&(/gra_test/.test(location.pathname)||/^(127\.|localhost)/.test(location.hostname))){ document.documentElement.dataset.gracz='tata';
+ const st=$('#start'), b=document.createElement('button'); st.innerHTML=''; b.className='btn duzyB'; b.style.cssText='position:absolute;inset:0;margin:auto;width:min(420px,86vw);height:96px;font-size:20px'; b.textContent=pr==='sos'?'▶ STRYCH: NADAJ SOS':'▶ WYJŚCIE DO SCHRONU'; st.append(b);
+ b.onclick=async e=>{e.stopPropagation(); b.disabled=true; startAudio(); try{document.documentElement.requestFullscreen().catch(()=>{})}catch(x){}
+  const p=wczytajPostep(await (await fetch('stany/'+pr+'.json',{cache:'no-store'})).json()); ustawWariant('A'); st.remove(); petla.play().catch(()=>{}); przejdz(p.msc);
+  if(pr==='schron')setTimeout(()=>idzDoSchronu(),4500); else setTimeout(()=>napis('Strych. Kliknij NADAJNIK i nadaj SOS.',5000),2600) } } }
 // tata 11.12: gra ma być na PEŁNYM EKRANIE — gdyby nie włączył się przy WŁĄCZ, włącza się przy pierwszym kliknięciu w grze
 addEventListener('pointerdown',()=>{if(window.__TRYB_TEST||$('#start')||document.fullscreenElement)return;try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}},true);
 // NAWIGACJA (tata 11.12: „nie wiem co jest interaktywne”) — 4 sposoby do wyboru, bez ramek:
