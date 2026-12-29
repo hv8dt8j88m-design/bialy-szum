@@ -27,7 +27,7 @@ function start(war,host,o={}){
   el('path',{d:p,fill:'none',stroke:KOL[k][1],'stroke-width':gr*.22,'stroke-linecap':'round',transform:`translate(0,${-gr*.24})`,opacity:.65},g);
   for(const[x,y]of[[x1,y1],[x2,y2]]){el('circle',{cx:x,cy:y,r:gr*.95,fill:'#3a2f1c',stroke:'#c79a4a','stroke-width':4},g);el('circle',{cx:x,cy:y,r:gr*.35,fill:'#0b0906'},g)} return g}
  const tabl=(x,y,w,t,size=30,r=gT)=>{const g=el('g',{},r);el('rect',{x:x-w/2,y:y-27,width:w,height:54,rx:5,class:'tab ob'},g);for(const s of[-1,1])el('circle',{cx:x+s*(w/2-9),cy:y,r:3.4,fill:'#7a6a48'},g);const e=tx(x,y,t,size,'',g);return{g,e}};
- const naglowek=t=>{t=(o.krok||'')+t;const g=el('g');el('rect',{x:W/2-470,y:22,width:940,height:62,rx:6,class:'tab'},g);tx(W/2,54,t,27,'',g);return g};
+ const naglowek=t=>{t=(o.krok||'')+t;const g=el('g'),sz=Math.max(940,t.length*15+60);el('rect',{x:W/2-sz/2,y:22,width:sz,height:62,rx:6,class:'tab'},g);tx(W/2,54,t,27,'',g);return g};
  const dol=tx(W/2,H-42,'',27,'m'); const mow=(t,c='m')=>{dol.setAttribute('class',c);dol.textContent=t};
  const iskra=()=>{d.classList.remove('iskra');void d.offsetWidth;d.classList.add('iskra')};
  const dobrze=()=>{if(koniec)return;koniec=true;mow(war==='C'?'NAPIĘCIE SIĘ ZGADZA: 24 V':'PRĄD PŁYNIE DO ANTENY','dobTx');const l=el('circle',{cx:war==='B'?W/2+215:W/2,cy:war==='B'?H-112:H-84,r:17,fill:'#59ff6a'});l.style.filter='drop-shadow(0 0 18px #59ff6a)';setTimeout(()=>o.ok&&o.ok(),o.szybko?50:pokazane?3200:1500)}; let pokazane=false;
