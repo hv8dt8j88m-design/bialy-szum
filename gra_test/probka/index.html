@@ -2975,7 +2975,7 @@ function petlaGry(now){ if(S.filmPelny){ost=now;requestAnimationFrame(petlaGry);
  if(!S.swiatlo){S.bat=Math.max(5,S.bat-dt*0.6)} else S.bat=Math.min(100,S.bat+dt*2);
  // kursor nad miejscem
  kur.style.transform=`translate(${px}px,${py}px)`; kur.style.left='0';kur.style.top='0';
- const pod=document.elementFromPoint(px,py),hsP=pod&&pod.closest&&pod.closest('.hs'); kur.classList.toggle('akt',!!hsP);
+ const pod=document.elementFromPoint(px,py),hsQ=pod&&pod.closest&&pod.closest('.hs'),hsP=hsQ&&!okoZrobione(hsQ.dataset.id)?hsQ:null; /* 29.12 (tata): zaliczone miejsce nie pokazuje się już jako obiekt — bez nazwy i bez zmiany kursora */ kur.classList.toggle('akt',!!hsP);
  { const kn=$('#kurNap'),pk=PODP==='A'||PODP==='D'; if(pk&&hsP&&hsP.dataset.n&&!S.wyskok&&!document.querySelector('.pokNap')){kn.textContent=hsP.dataset.n;kn.style.transform=`translate(${px+22}px,${py-28}px)`;kn.classList.add('on')} else kn.classList.remove('on') }
  // hałas
  S.wolno=S.trzymam&&now-trzymamOd>400;
