@@ -1687,7 +1687,7 @@ function oknoStrych(){ if(MSC!=='strych'||S.zdarzenie||S.wyskok||S.awaria||docum
  setTimeout(()=>{ if(MSC==='strych'){jasny.src=j0;ciemny.src=c0;odswiezKadr()} dzwiek('klik'); S.zdarzenie=false;
   napis('Okno samo się zamknęło. Zasuwka zaskoczyła… od środka. Nikt go nie dotknął.',4800) },4600) }
 // 29.12 (tata): „okno niech otwiera się zawsze po nadaniu SOS” — czeka na wolną chwilę (panel, straszak, napis), zamiast odpuszczać
-let oknoT=0; function oknoZa(ms){ clearTimeout(oknoT); oknoT=setTimeout(function f(){ if(MSC!=='strych')return; if(przechodze||S.zdarzenie||S.wyskok||S.awaria||zajeta()||document.querySelector('.panel.on')||$('#napis').classList.contains('on')){oknoT=setTimeout(f,400);return} oknoStrych() },ms) }
+let oknoT=0; function oknoZa(ms){ clearTimeout(oknoT); oknoT=setTimeout(function f(){ if(MSC!=='strych'){S.oknoCzeka=0;return} if(przechodze||S.zdarzenie||S.wyskok||S.awaria||zajeta()||document.querySelector('.panel.on')||$('#napis').classList.contains('on')){oknoT=setTimeout(f,400);return} S.oknoCzeka=0; oknoStrych() },ms) }
 function wejscieStr(){ oknoKadry();
  if(!G.bylStr){G.bylStr=1;napis('Strych. Lodowato. Sprzęt radiowy pod płachtami… i nadajnik. Za oknem wielka antena.',5600);
   oknoZa(10000+Math.random()*6000)}
@@ -1712,7 +1712,7 @@ function klikStr(id){
 function sosOk(){G.sos=1;zrobione('sos');dzwiek('genStart');
  napis('SOS poszło w eter. Cisza… Potem w głośniku kropki i kreski. Odpowiedź: „ODEBRANO. NIE NADAWAJ WIĘCEJ. ONI JUŻ IDĄ.”',7000);
  setTimeout(()=>{[0,350,700].forEach(t=>setTimeout(()=>dzwiek('bicie'),t));panikaPlus(.3)},6000);
- setTimeout(()=>{ if(!S.wyskok)straszakWyskok(RADIO_CIEN,'radio') },8200);oknoZa(10500);zapiszPostep()}
+ setTimeout(()=>{ if(!S.wyskok)straszakWyskok(RADIO_CIEN,'radio') },8200);S.oknoCzeka=1;oknoZa(9600);zapiszPostep()}
 function sosZle(){dzwiek('genStop');napis('Lampy nadajnika gasną. Za późno…',3000);panikaPlus(.3);
  // 29.12 (tata): meldunek jest już dobry, więc po straszaku wraca SAM test na czas, bez pytań z meldunku
  const m=MSC; setTimeout(()=>{ if(MSC!==m||zajeta())return; S.klikDo=0; straszakWyskok(); const cz=()=>{ if(MSC!==m||G.sos||zajeta())return; if(S.wyskok||S.zdarzenie)return setTimeout(cz,100); S.sosZn=1; startRozruch('nadajnik') }; setTimeout(cz,900) },700)}
@@ -2079,7 +2079,7 @@ const MIEJSCA_ZEW=[
  {id:'zStacja',r:C(.655,.375,.32,.29),n:'Warsztat'},
  {id:'zAntena',r:C(.80,.04,.2,.33),n:'Talerz anteny'},
 ];
-const TEKSTY_ZEW={zSlady:'Ślady. Boso. Prowadzą od masztu do drzwi warsztatu. I z powrotem. Z powrotem są głębsze, jakby coś dźwigał.',zAntena:'Wielki talerz anteny. Obrócony nie w niebo, tylko w dół. W ziemię.'};
+const TEKSTY_ZEW={zSlady:'Ślady. Boso. Prowadzą od masztu do drzwi warsztatu. I z powrotem. Z powrotem są głębsze, jakby coś dźwigał.',zAntena:'Wielki talerz anteny. Wycelowany prosto w szczyt jednej góry, daleko w zamieci. Na mapie ta góra nie ma nazwy. Czego oni tam słuchali?'};
 function wejscieZew(){ if(!G.bylZew){G.bylZew=1;napis('Na zewnątrz. Wiatr zbija z nóg. Rakiety trzymają mnie na śniegu. Maszt anteny — dwadzieścia kroków.',5600)} else napis('Zamieć. Maszt ledwo widać.',2600) }
 function klikZew(id){
  if(id==='zMaszt'){ if(G.z_antena){napis(G.z_skrzOk?'Kabel cały, prąd płynie. Na czubku masztu pali się czerwona lampa. Antena brzęczy… jakby ktoś po niej szedł w górę.':'Kabel już cały. Prądu dalej nie ma. Trzeba zajrzeć do skrzynki rozdzielczej na maszcie.',4600);return true}
@@ -2504,7 +2504,7 @@ const gKarta2=zg('kolejnosc','Czytnik kart',()=>{const a=los(3,9),b=los(3,9),c=l
 // ---------- DROGA: druga wiadomość z radia, 300 m przez zamieć ----------
 function radioSchron(){ if(G.z_radioSchron)return; G.z_radioSchron=1; zapiszPostep();
  napis('Głośnik trzeszczy jeszcze raz. Kropki, kreski. Spisuję: „NIE CZEKAJ TAM. SCHRON. 300 METRÓW NA PÓŁNOC OD MASZTU. LICZ TYCZKI. WEŹ COŚ GORĄCEGO.” Kto to nadaje?',7600); setTimeout(()=>noweZadanie('doSchronu'),2500)}
-setInterval(()=>{ if(!G||!G.sos||G.z_radioSchron||S.wyskok||S.zdarzenie||przechodze||S.awaria||document.querySelector('.panel.on')||$('#napis').classList.contains('on')||$('#koniecR'))return; radioSchron() },3000);
+setInterval(()=>{ if(!G||!G.sos||G.z_radioSchron||(S.oknoCzeka&&MSC==='strych')||S.wyskok||S.zdarzenie||przechodze||S.awaria||document.querySelector('.panel.on')||$('#napis').classList.contains('on')||$('#koniecR'))return; radioSchron() },3000);
 // Wszystko, co Lena musi zrobić w rozdziale 1. Dopóki coś zostało, drogi do schronu nie widać.
 const RZ1=[
  [()=>ZROB.has('radio'),'DYŻURKA','Radiostacja'],[()=>G.z_dDzien,'DYŻURKA','Dziennik stacji'],[()=>G.z_dOkno,'DYŻURKA','Okno'],[()=>G.z_dKubek,'DYŻURKA','Kubek'],[()=>G.z_dMapa,'DYŻURKA','Mapa'],[()=>G.z_dBaro,'DYŻURKA','Barometr'],[()=>G.lampa,'PLECAK','Zapalona lampa'],
