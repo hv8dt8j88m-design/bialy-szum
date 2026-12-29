@@ -518,7 +518,7 @@ body.podpA #bRozejrzyj,body.podpB #bRozejrzyj{display:none}
 
 <div id="start"><iframe id="intro" src="start_warianty.html?gra=1" allow="autoplay; fullscreen" style="position:absolute;inset:0;width:100%;height:100%;border:0;background:#000"></iframe></div>
 
-<script src="straszaki/dzwieki.js?v=15"></script>
+<script src="straszaki/dzwieki.js?v=16"></script>
 <script type="module">
 // 27.12: ?test=1 — tryb testowania dla taty (test_tryb.js): osobny zapis, niczego nie zmienia w zwykłej grze
 const TRYB_T=new URLSearchParams(location.search).has('test'), ZAPIS=TRYB_T?'bs_postep_test':'bs_postep_r2' /* osobny zapis: kopia nie nadpisuje gry z rozdziału 1 */, TT={pomin:false,bezStr:false};
@@ -708,7 +708,7 @@ const MIEJSCA_STR=[ // 16.12: strych A (tata wybrał A — kable wiszą na belce
 ];
 const TEKSTY_STR={
  sPudla:'Pudła z lampami radiowymi. Część potłuczona. Ktoś po nich deptał… boso.',
- sOkno:'Okno strychu. Za nim wielka antena radarowa, cała w lodzie. Obraca się. Przecież nie ma wiatru… i nie ma prądu w antenie.',
+ get sOkno(){return G&&G.x_oknoOtw?'Okno otwarte na oścież, szyba pęknięta. Próbuję je zamknąć. Ktoś trzyma z drugiej strony.':'Okno strychu. Za nim wielka antena radarowa, cała w lodzie. Obraca się. Przecież nie ma wiatru… i nie ma prądu w antenie.'},
  sKlapa:'Klapa do magazynu. Drabina w dół. Z dołu ciągnie ciepłem… jakby ktoś tam oddychał.',
  sSkrzynia:'Skrzynia wojskowa. Na wieku wypalone: „NIE OTWIERAĆ DO PRZYJAZDU KOMISJI”. Gwoździe wyrwane. Od środka.',
  sOscyloskop:'Oscyloskop. Ekran świeci, choć nie ma zasilania. Na zielonej linii… kształt twarzy.',
@@ -855,9 +855,9 @@ const szaJ=document.createElement('img'),szaC=document.createElement('img'); sza
 for(const e of [szaJ,szaC])Object.assign(e.style,{left:'2200px',top:'210px',width:'552px',height:'670px',display:'none'}); szaC.style.transition='opacity .35s'; szaC.style.filter='brightness(.55)';
 function szafkaObraz(){ const w=MSC==='ganek'&&W==='A'&&G&&G.szafkaGan, k=G&&G.x_tubaWz?'pusta':'tuba';
  for(const [e,c] of [[szaJ,'jasna'],[szaC,'ciemna']]){ e.style.display=w?'block':'none'; if(w&&e.getAttribute('src')!==SZA[k+c].getAttribute('src'))e.src=SZA[k+c].getAttribute('src') } }
-function odswiezKadr(){ const s=wariantKadru(); szafkaObraz();
+function odswiezKadr(){ let s=wariantKadru(); if(MSC==='strych'&&G&&(G.x_oknoOtw||S.oknoOtw))s='__okno'+s.replace('__bez',''); /* 29.12 (tata): po SOS okno zostaje otwarte na stałe */ szafkaObraz();
  for(const el of [jasny,ciemny]){ const a=el.getAttribute('src')||''; if(!a)continue;
-  const b=a.replace(/__bez[A-Za-z]+(?=\.jpg)/,'').replace(/\.jpg/,s+'.jpg'); if(b===a)continue;
+  const b=a.replace(/__(?:bez[A-Za-z]+|okno[A-Za-z]*)(?=\.jpg)/,'').replace(/\.jpg/,s+'.jpg'); if(b===a)continue;
   const im=new Image(); im.onload=()=>{el.src=b}; im.src=b; }
  if(MSC==='strych')oknoKadry();
  if(petlaWyl()&&petla.getAttribute('src')){petla.pause();petla.removeAttribute('src');petla.load();petla.style.opacity=0}
@@ -1681,17 +1681,19 @@ const OKNO_IMG={}; // kadry z otwartym oknem, wczytywane przy wejściu na strych
 function oknoKadry(){ const s=wariantKadru().replace('__bez',''); return ['jasny_2k','ciemny_gra'].map(n=>{const u='kadry/strych_'+n+'__okno'+s+'.jpg'; if(!OKNO_IMG[u]){OKNO_IMG[u]=new Image();OKNO_IMG[u].src=u} return u}) }
 function oknoStrych(){ if(MSC!=='strych'||S.zdarzenie||S.wyskok||S.awaria||document.querySelector('.panel.on'))return;
  S.zdarzenie=S.oknoOtw=true; G.nastLos=Math.max(G.nastLos||0,performance.now()+45000); const j0=jasny.getAttribute('src'),c0=ciemny.getAttribute('src');
- {const k=oknoKadry();jasny.src=k[0]; ciemny.src=k[1]} dzwiek('szarp'); dzwiek('wiatr'); setTimeout(()=>dzwiek('dudnienie'),300);
+ {const k=oknoKadry();jasny.src=k[0]; ciemny.src=k[1]} sfx(G.sos?'okno_szklo':'okno_trzask'); dzwiek('wiatr'); wstrzas();
  panikaPlus(.3); S.halas=Math.min(97,(S.halas||0)+15);
- napis('TRZASK! Okno strychu otwiera się na oścież. Mróz wpada do środka… a za oknem nie ma wiatru.',4200);
- setTimeout(()=>{ if(MSC==='strych'){jasny.src=j0;ciemny.src=c0;odswiezKadr()} dzwiek('klik'); S.zdarzenie=S.oknoOtw=false;
-  napis('Okno samo się zamknęło. Zasuwka zaskoczyła… od środka. Nikt go nie dotknął.',4800) },4600) }
+ if(G.sos){ G.x_oknoOtw=1; zapiszPostep(); napis('TRZASK! Okno uderza o ścianę, pęka szkło. Mróz wpada do środka… a za oknem nie ma wiatru.',4600); setTimeout(()=>{S.zdarzenie=S.oknoOtw=false},1400); return } // zostaje otwarte
+ napis('TRZASK! Okno strychu otwiera się na oścież. Mróz wpada do środka… a za oknem nie ma wiatru.',2400);
+ setTimeout(()=>{ S.zdarzenie=S.oknoOtw=false; if(MSC==='strych'){jasny.src=j0;ciemny.src=c0;odswiezKadr()} dzwiek('klik');
+  napis('Okno samo się zamknęło. Zasuwka zaskoczyła… od środka. Nikt go nie dotknął.',4800) },2600) }
 // 29.12 (tata): „okno niech otwiera się zawsze po nadaniu SOS” — czeka na wolną chwilę (panel, straszak, napis), zamiast odpuszczać
-let oknoT=0; function oknoZa(ms){ clearTimeout(oknoT); let cisza=0; /* okno dopiero 12 s po innym straszaku, a losowe straszaki najwcześniej 45 s po oknie */ G.nastLos=Math.max(G.nastLos||0,performance.now()+ms+45000); oknoT=setTimeout(function f(){ if(MSC!=='strych'){S.oknoCzeka=0;return} if(S.wyskok||S.zdarzenie||S.awaria)cisza=performance.now()+12000; if(performance.now()<cisza||przechodze||S.zdarzenie||S.wyskok||S.awaria||zajeta()||document.querySelector('.panel.on')||$('#napis').classList.contains('on')){oknoT=setTimeout(f,400);return} S.oknoCzeka=0; oknoStrych() },ms) }
+let oknoT=0; function oknoZa(ms,odRazu){ clearTimeout(oknoT); let cisza=0; /* okno dopiero 12 s po innym straszaku, a losowe straszaki najwcześniej 45 s po oknie */ G.nastLos=Math.max(G.nastLos||0,performance.now()+ms+45000); oknoT=setTimeout(function f(){ if(MSC!=='strych'){S.oknoCzeka=0;return} if(S.wyskok||S.zdarzenie||S.awaria)cisza=performance.now()+12000; if(performance.now()<cisza||przechodze||S.zdarzenie||S.wyskok||S.awaria||zajeta()||document.querySelector('.panel.on')||(!odRazu&&$('#napis').classList.contains('on'))){oknoT=setTimeout(f,400);return} S.oknoCzeka=0; oknoStrych() },ms) }
 function wejscieStr(){ oknoKadry();
  if(!G.bylStr){G.bylStr=1;napis('Strych. Lodowato. Sprzęt radiowy pod płachtami… i nadajnik. Za oknem wielka antena.',5600);
   oknoZa(10000+Math.random()*6000)}
- else { napis('Strych. Wiatr w belkach. Antena za oknem stoi teraz w inną stronę.',3800); if(G.sos)oknoZa(4500); else if(Math.random()<.5)oknoZa(7000+Math.random()*12000) }
+ else if(G.x_oknoOtw)napis('Strych. Okno dalej otwarte na oścież. Śnieg wpada do środka i nie topnieje.',3800);
+ else { napis('Strych. Wiatr w belkach. Antena za oknem stoi teraz w inną stronę.',3800); if(G.sos)oknoZa(2500,1); else if(Math.random()<.5)oknoZa(7000+Math.random()*12000) }
  zapiszPostep()}
 function klikStr(id){
  if(id==='sNadajnik'){
@@ -1711,8 +1713,8 @@ function klikStr(id){
  return false}
 function sosOk(){G.sos=1;zrobione('sos');dzwiek('genStart');
  napis('SOS poszło w eter. Cisza… Potem w głośniku kropki i kreski. Odpowiedź: „ODEBRANO. NIE NADAWAJ WIĘCEJ. ONI JUŻ IDĄ.”',7000);
- setTimeout(()=>{[0,350,700].forEach(t=>setTimeout(()=>dzwiek('bicie'),t));panikaPlus(.3)},6000);
- /* 29.12 (tata): „jak otwierasz okno, to już nie dawaj straszaka w tym samym czasie” — cień z radia po SOS wyłączony, straszy samo okno */ S.oknoCzeka=1;oknoZa(8200);zapiszPostep()}
+ setTimeout(()=>{[0,350,700].forEach(t=>setTimeout(()=>dzwiek('bicie'),t));panikaPlus(.3)},3700);
+ /* 29.12 (tata): „jak otwierasz okno, to już nie dawaj straszaka w tym samym czasie” — cień z radia po SOS wyłączony, straszy samo okno */ S.oknoCzeka=1;oknoZa(5200,1);zapiszPostep()}
 function sosZle(){dzwiek('genStop');napis('Lampy nadajnika gasną. Za późno…',3000);panikaPlus(.3);
  // 29.12 (tata): meldunek jest już dobry, więc po straszaku wraca SAM test na czas, bez pytań z meldunku
  const m=MSC; setTimeout(()=>{ if(MSC!==m||zajeta())return; S.klikDo=0; straszakWyskok(); const cz=()=>{ if(MSC!==m||G.sos||zajeta())return; if(S.wyskok||S.zdarzenie)return setTimeout(cz,100); S.sosZn=1; startRozruch('nadajnik') }; setTimeout(cz,900) },700)}
@@ -2888,7 +2890,7 @@ function startAudio(){ try{audio=new (window.AudioContext||window.webkitAudioCon
  const o=audio.createOscillator();o.type='sawtooth';o.frequency.value=50;const og=audio.createGain();og.gain.value=0;const ol=audio.createBiquadFilter();ol.type='lowpass';ol.frequency.value=160;o.connect(ol);ol.connect(og);og.connect(G.master);o.start();G.brum={g:og};
  G.sz=sz;
  // głos straszaka „ODEJDŹ!” (wybór taty: wersja 2)
- if(window.wczytajSFX)wczytajSFX([...new Set(['nagle_twarz1','nagle_twarz3','nagle_twarz4','nagle_twarz5','krzyk_urwany','hf_twarz5_a','hf_wrzask_obcego','sala_oddech_maska','sala_sapanie','sala_krzyk','mag_krzyk_1','mag_krzyk_2','mag_oddech','mag_sapanie','mag_krzyk_3',...KUCH3,...Object.values(DZW)])],audio);
+ if(window.wczytajSFX)wczytajSFX([...new Set(['nagle_twarz1','nagle_twarz3','nagle_twarz4','nagle_twarz5','okno_szklo','okno_trzask','krzyk_urwany','hf_twarz5_a','hf_wrzask_obcego','sala_oddech_maska','sala_sapanie','sala_krzyk','mag_krzyk_1','mag_krzyk_2','mag_oddech','mag_sapanie','mag_krzyk_3',...KUCH3,...Object.values(DZW)])],audio);
  fetch('straszaki/odejdz_2.m4a').then(r=>r.arrayBuffer()).then(b=>audio.decodeAudioData(b)).then(d=>{G.odejdz=d}).catch(()=>{});
 }
 function dzwiek(co){ if(!audio)return; const t=audio.currentTime;
