@@ -94,6 +94,7 @@ body.podpA #bRozejrzyj,body.podpB #bRozejrzyj{display:none}
 .przejscie small{display:block;font:italic 13px Georgia;letter-spacing:0;color:#b9ad92;margin-top:4px}
 .przejscie.on{opacity:1;pointer-events:auto}
 #przL{left:14px}#przP{right:14px}
+img{-webkit-user-drag:none}
 /* HUD */
 #hud{position:fixed;left:16px;top:12px;z-index:50;pointer-events:none;text-shadow:0 1px 4px #000}
 #hud b{color:var(--zloto);font:600 13px Arial;letter-spacing:.22em}
@@ -931,6 +932,23 @@ addEventListener('pointermove',e=>{aktywny=e.pointerType==='mouse'?true:dotyk});
 addEventListener('pointerdown',e=>{aktywny=true});
 addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')aktywny=false});
 document.documentElement.addEventListener('mouseleave',()=>{aktywny=false});
+// 29.12 (tata, iPad): sterowanie PALCEM. Palec w lewo/prawo = rozglądanie w tę stronę; trzymanie w szerokim pasie przy krawędzi (dowolna wysokość) = kadr jedzie dalej;
+// na końcu kadru przycisk przejścia wyskakuje obok palca i zostaje 4 s po puszczeniu. Myszka działa po staremu.
+const PAL={typ:'mouse',id:null,x0:0,xp:0,y:0,t0:0,ciag:false,jazda:0,do:0,bezKlik:false}, PAL_PAS=.24, PAL_CZEKA=4000;
+addEventListener('pointerdown',e=>{ PAL.typ=e.pointerType==='mouse'?'mouse':'touch'; if(PAL.typ==='mouse')return; if(PAL.id!==null&&!e.isPrimary)return;
+ PAL.bezKlik=false; PAL.id=null; if(!e.target.closest||!e.target.closest('#okno,#przyc,#czern,#napis'))return; PAL.ikona=!!e.target.closest('#przyc'); // na ikonach tylko przeciąganie, przytrzymanie dalej klika ikonę
+ Object.assign(PAL,{id:e.pointerId,x0:e.clientX,xp:e.clientX,y:e.clientY,t0:performance.now(),ciag:false,jazda:0}) },true);
+addEventListener('pointermove',e=>{ if(e.pointerType==='mouse'&&PAL.id===null)PAL.typ='mouse'; if(PAL.id===null||e.pointerId!==PAL.id)return; PAL.y=e.clientY;
+ if(!PAL.ciag&&Math.abs(e.clientX-PAL.x0)>14){PAL.ciag=true;PAL.bezKlik=true;PAL.xp=e.clientX}
+ if(PAL.ciag){ if(!document.querySelector('.panel.on')&&!S.zdarzenie){ox-=(e.clientX-PAL.xp)*1.4;ogranicz()} PAL.xp=e.clientX } },true);
+const palKoniec=e=>{ if(e.pointerId!==PAL.id)return; PAL.id=null; PAL.do=performance.now()+PAL_CZEKA };
+addEventListener('pointerup',palKoniec,true); addEventListener('pointercancel',e=>{palKoniec(e);if(e.pointerType!=='mouse'){dotyk=false;aktywny=false}},true);
+addEventListener('click',e=>{ if(PAL.bezKlik&&e.target.closest&&e.target.closest('#okno,#przyc')){PAL.bezKlik=false;e.stopPropagation();e.preventDefault()} },true); // przeciąganie nie klika przedmiotów
+addEventListener('touchmove',e=>{ if(PAL.id!==null&&e.cancelable)e.preventDefault() },{passive:false});
+function palPas(){ if(PAL.id===null||S.zdarzenie||(!PAL.ciag&&(PAL.ikona||performance.now()-PAL.t0<220)))return 0; const b=innerWidth*PAL_PAS; // krótkie stuknięcie nie rusza kadru
+ return px<b?.6+.4*(1-px/b):px>innerWidth-b?-(.6+.4*(1-(innerWidth-px)/b)):0 }
+function palPrzycisk(id){ const b=$(id); if(b.classList.contains('on'))return; const g=$('#przyc').getBoundingClientRect().top||innerHeight, dol=Math.min(innerHeight-60,g-55), y=PAL.y>230?PAL.y-95:PAL.y+95;
+ b.style.top=Math.max(150,Math.min(dol,y))+'px' }
 function wSwiecie(x,y){return [(x-ox)/sc,(y-oy)/sc]}
 // --- klik w miejsca
 $('#okno').addEventListener('click',e=>{
@@ -2966,12 +2984,16 @@ function petlaGry(now){ if(S.filmPelny){ost=now;requestAnimationFrame(petlaGry);
  const brzeg=innerWidth*.12; let vx=0;
  if(px<brzeg)vx=(1-px/brzeg); else if(px>innerWidth-brzeg)vx=-(px-(innerWidth-brzeg))/brzeg;
  const vy=(W==='A'&&!dotyk)? (py<innerHeight*.12?(1-py/(innerHeight*.12)):py>innerHeight*.88?-(py-innerHeight*.88)/(innerHeight*.12):0):0;
- if(!aktywny)vx=0;
- if(!document.querySelector('.panel.on')&&!S.zdarzenie&&aktywny){ox+=vx*innerWidth*.9*dt; oy+=vy*innerHeight*.5*dt}
+ const palec=PAL.typ==='touch', panelOn=!!document.querySelector('.panel.on'); if(palec)vx=palPas(); else if(!aktywny)vx=0;
+ if(!panelOn&&!S.zdarzenie&&(palec||aktywny)){const o0=ox; ox+=vx*innerWidth*(palec?1.3:.9)*dt; oy+=vy*innerHeight*.5*dt; if(palec&&vx){ogranicz(); PAL.jazda+=Math.abs(ox-o0); if(PAL.jazda>25)PAL.bezKlik=true}}
  ogranicz(); $('#strzL').classList.toggle('on',vx>0&&ox<0); $('#strzP').classList.toggle('on',vx<0&&!naKoncuP());
  const naL=vx>0&&ox>=-0.5, naP=vx<0&&naKoncuP();
- krawL=naL?krawL+dt:Math.max(0,krawL-dt*2); krawP=naP?krawP+dt:Math.max(0,krawP-dt*2);
- $('#przL').classList.toggle('on',krawL>0.5); $('#przP').classList.toggle('on',krawP>0.5);
+ if(palec){ const stoi=PAL.id!==null||now<PAL.do; // po puszczeniu palca przycisk czeka 4 s; znika, gdy Lena odjedzie kadrem albo otworzy okno
+  krawL=naL?krawL+dt:stoi&&krawL>.15&&ox>=-0.5&&!panelOn?krawL:0; krawP=naP?krawP+dt:stoi&&krawP>.15&&naKoncuP()&&!panelOn?krawP:0;
+  if(krawL>.15){palPrzycisk('#przL');PAL.bezKlik=PAL.bezKlik||(naL&&PAL.id!==null)} if(krawP>.15){palPrzycisk('#przP');PAL.bezKlik=PAL.bezKlik||(naP&&PAL.id!==null)}
+  $('#przL').classList.toggle('on',krawL>.15); $('#przP').classList.toggle('on',krawP>.15) }
+ else { krawL=naL?krawL+dt:Math.max(0,krawL-dt*2); krawP=naP?krawP+dt:Math.max(0,krawP-dt*2);
+  $('#przL').style.top=$('#przP').style.top=''; $('#przL').classList.toggle('on',krawL>0.5); $('#przP').classList.toggle('on',krawP>0.5) }
  const oddech=Math.sin(now/1900)*3, drz=(S.zdarzenie?(Math.random()-.5)*4:0)+(S.panika>.5?(Math.random()-.5)*5*(S.panika-.4):0);
  sw.style.transform=`translate(${ox+drz}px,${oy+oddech+drz}px) scale(${sc})`; pojPilnuj();
  // latarka: odsłania ciemny kadr
