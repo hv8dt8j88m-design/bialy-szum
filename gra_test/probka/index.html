@@ -1686,10 +1686,12 @@ function oknoStrych(){ if(MSC!=='strych'||S.zdarzenie||S.wyskok||S.awaria||docum
  napis('TRZASK! Okno strychu otwiera się na oścież. Mróz wpada do środka… a za oknem nie ma wiatru.',4200);
  setTimeout(()=>{ if(MSC==='strych'){jasny.src=j0;ciemny.src=c0;odswiezKadr()} dzwiek('klik'); S.zdarzenie=false;
   napis('Okno samo się zamknęło. Zasuwka zaskoczyła… od środka. Nikt go nie dotknął.',4800) },4600) }
+// 29.12 (tata): „okno niech otwiera się zawsze po nadaniu SOS” — czeka na wolną chwilę (panel, straszak, napis), zamiast odpuszczać
+let oknoT=0; function oknoZa(ms){ clearTimeout(oknoT); oknoT=setTimeout(function f(){ if(MSC!=='strych')return; if(przechodze||S.zdarzenie||S.wyskok||S.awaria||zajeta()||document.querySelector('.panel.on')||$('#napis').classList.contains('on')){oknoT=setTimeout(f,400);return} oknoStrych() },ms) }
 function wejscieStr(){ oknoKadry();
  if(!G.bylStr){G.bylStr=1;napis('Strych. Lodowato. Sprzęt radiowy pod płachtami… i nadajnik. Za oknem wielka antena.',5600);
-  setTimeout(oknoStrych,10000+Math.random()*6000)}
- else { napis('Strych. Wiatr w belkach. Antena za oknem stoi teraz w inną stronę.',3800); if(Math.random()<.5)setTimeout(oknoStrych,7000+Math.random()*12000) }
+  oknoZa(10000+Math.random()*6000)}
+ else { napis('Strych. Wiatr w belkach. Antena za oknem stoi teraz w inną stronę.',3800); if(G.sos)oknoZa(4500); else if(Math.random()<.5)oknoZa(7000+Math.random()*12000) }
  zapiszPostep()}
 function klikStr(id){
  if(id==='sNadajnik'){
@@ -1710,7 +1712,7 @@ function klikStr(id){
 function sosOk(){G.sos=1;zrobione('sos');dzwiek('genStart');
  napis('SOS poszło w eter. Cisza… Potem w głośniku kropki i kreski. Odpowiedź: „ODEBRANO. NIE NADAWAJ WIĘCEJ. ONI JUŻ IDĄ.”',7000);
  setTimeout(()=>{[0,350,700].forEach(t=>setTimeout(()=>dzwiek('bicie'),t));panikaPlus(.3)},6000);
- setTimeout(()=>{ if(!S.wyskok)straszakWyskok(RADIO_CIEN,'radio') },8200);zapiszPostep()}
+ setTimeout(()=>{ if(!S.wyskok)straszakWyskok(RADIO_CIEN,'radio') },8200);oknoZa(10500);zapiszPostep()}
 function sosZle(){dzwiek('genStop');napis('Lampy nadajnika gasną. Za późno…',3000);panikaPlus(.3);
  // 29.12 (tata): meldunek jest już dobry, więc po straszaku wraca SAM test na czas, bez pytań z meldunku
  const m=MSC; setTimeout(()=>{ if(MSC!==m||zajeta())return; S.klikDo=0; straszakWyskok(); const cz=()=>{ if(MSC!==m||G.sos||zajeta())return; if(S.wyskok||S.zdarzenie)return setTimeout(cz,100); S.sosZn=1; startRozruch('nadajnik') }; setTimeout(cz,900) },700)}
@@ -2528,7 +2530,7 @@ function idzDoSchronu(){
  noweZadanie('doSchronu'); const M=x=>PLECAK.includes(x), brak=[];
  if(!G.lampa)brak.push('zapalonej lampy'); if(!M('termos')||!(G.x_termosGor>0))brak.push('gorącej herbaty w termosie (kuchnia, czajnik)'); if(!M('ogrzewacz'))brak.push('ogrzewacza do rąk (łazienka, apteczka)');
  if(brak.length){napis('300 metrów w takiej zamieci. Bez '+brak.join(', bez ')+' nie dojdę.',6200);return}
- zag('z_droga',gDroga,o=>{usun('ogrzewacz');G.x_termosGor--;G.x_sily=70;S.panika=Math.max(0,S.panika-.3);napis('Rozrywam ogrzewacz, wkładam go w rękawicę. Łyk herbaty. Od tyczki do tyczki, '+o+' minut. Za plecami ktoś idzie moim śladem. Nie odwracam się.',5600);setTimeout(()=>przejdzPewnie('droga'),4800)}) }
+ zag('z_droga',gDroga,o=>{usun('ogrzewacz');G.x_termosGor--;G.x_sily=70;S.panika=Math.max(0,S.panika-.3);S.droMin=o;przejdzPewnie('droga',-60)}) } // 29.12 (tata): po zagadce Lena idzie OD RAZU, bez drugiego kliknięcia; tekst z marszu pojawia się już na drodze
 
 // ---------- WEJŚCIE DO SCHRONU ----------
 const MIEJSCA_SCH=[
@@ -2787,7 +2789,7 @@ const TEKSTY_DRO={
  rSwiatlo:'Światło w skale. Schron. Mruga. Trzy razy krótko, trzy długo, trzy krótko.',
  rSkuter:'Skuter naszej wyprawy. Kluczyk w stacyjce, bak pełny. Marek nie musiał iść dalej pieszo. A jednak poszedł.',
 };
-function wejscieDro(){ pojSzykuj(); if(!G.x_bylDro){G.x_bylDro=1;napis('Połowa drogi. Dalej lód jest pęknięty. Szczelina, a na dnie coś niebieskiego. Światło schronu widać już za nią.',5600)} else napis('Droga do schronu. Wiatr zasypuje moje ślady. Tylko moje.',2600) }
+function wejscieDro(){ pojSzykuj(); if(S.droMin){const o=S.droMin;S.droMin=0;zapiszPostep();napis('Ogrzewacz w rękawicy, łyk herbaty. Szłam od tyczki do tyczki, '+o+' minut. Za plecami ktoś szedł moim śladem. Nie odwróciłam się.',5600);setTimeout(()=>{if(MSC==='droga'&&!S.wyskok&&!zajeta()&&!S.wizja)wejscieDro()},5900);return} if(!G.x_bylDro){G.x_bylDro=1;napis('Połowa drogi. Dalej lód jest pęknięty. Szczelina, a na dnie coś niebieskiego. Światło schronu widać już za nią.',5600)} else napis('Droga do schronu. Wiatr zasypuje moje ślady. Tylko moje.',2600) }
 // 29.12 (tata: „nic się nie pojawia”): gdy szczelina i skrzynka zrobione, KONIEC ROZDZIAŁU 1 przychodzi sam po 6 s na drodze (prawa krawędź też działa)
 let konT=0;
 setInterval(()=>{ if(ROZDZ2||!G)return; if(MSC!=='droga'){konT=0;return} if(konT<0||!G.z_szczelina||!G.x_skuterSkrz||S.wyskok||S.zdarzenie||zajeta()||/[?&]straszak=/.test(location.search))return; konT+=.5; if(konT>=1.5){konT=-1;G.x_koniecR1=1;koniecRozdzialu();zapiszPostep()} },500);
