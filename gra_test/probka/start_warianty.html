@@ -289,9 +289,11 @@ function zblizenie(on){const P=$('#panel4'),G=$('#szklo4');P.style.transition='n
 function koncowy4(){// stan po intrze (też przy pominięciu)
  stop4();etap4='koniec';$('#wl4').style.display='none';$('#pomin4').style.display='none';const P=$('#panel4');P.style.transition='none';P.style.transform='none';
  $('#szklo4').classList.add('ekranem');$('#dol4').classList.add('widac');localStorage.setItem('bs_intro_widziane','1');piszW($('#t4'),$('#l4'))}
+// 29.12: gra zapisuje się pod bs_postep_r2 (dawniej bs_postep) — bez tego nie było GRAJ DALEJ, a ZACZNIJ kasowało postęp taty
+const jestZapis4=()=>!!(localStorage.getItem('bs_postep_r2')||localStorage.getItem('bs_postep'));
 function start4(){stop4();etap4='wylacznik';const W=$('#wl4');W.style.display='flex';W.classList.remove('wl_on','znika');$('#szklo4').classList.remove('ekranem');$('#dol4').classList.remove('widac');
  $('#t4').innerHTML='';$('#l4').textContent='';$('#pomin4').style.display='none';const F=$('#film4');F.style.animation='none';void F.offsetWidth;F.style.animation='';
- $('#bDalej4').style.display=localStorage.getItem('bs_postep')?'':'none';$('#bNowa4').textContent=localStorage.getItem('bs_postep')?'NOWA GRA':'ZACZNIJ';
+ {const jest=jestZapis4();$('#bDalej4').style.display=jest?'':'none';$('#bNowa4').textContent=jest?'NOWA GRA':'ZACZNIJ'}
  zblizenie(true); sluchawki4()}
 // 29.12 (tata): „za każdym razem jak ktoś wraca do gry” inny obrazek ze słuchawkami i inny przycisk — losowo, nigdy ten sam dwa razy z rzędu.
 // „Ta ręka ma pojawiać się w każdej z opcji, dodaj krzyk”: słuchawki na uszy → dotknięcie → NAGLE ręka obcego + krzyk → przycisk. Dotknięcie jest potrzebne, bo przeglądarka nie puści dźwięku wcześniej.
@@ -347,7 +349,7 @@ if(new URLSearchParams(location.search).has('gra')){$('#wybor').style.display='n
  window.pelnyPo=pelny;
  let ruszylo=false;
  const ruszaj=co=>{if(ruszylo)return;ruszylo=true;pelny();ac();if(AC.state!=='running')AC.resume();twarzNaKoniec(()=>parent.postMessage({bs:co},'*'))};
- $('#bNowa4').onclick=()=>ruszaj('nowa');$('#bDalej4').onclick=()=>ruszaj('dalej')}
+ let pewne=0;$('#bNowa4').onclick=()=>{const b=$('#bNowa4');if(jestZapis4()&&!pewne){pewne=1;b.textContent='SKASOWAĆ POSTĘP?';b.style.letterSpacing='.08em';setTimeout(()=>{if(!ruszylo){pewne=0;b.textContent='NOWA GRA';b.style.letterSpacing=''}},5000);return}ruszaj('nowa')};$('#bDalej4').onclick=()=>ruszaj('dalej')}
 </script>
 <div id="twarzKon" style="position:fixed;inset:0;z-index:99;background:#000;display:none"><img id="twarzKonImg" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0"></div>
 <style>@keyframes szarpTw{0%{transform:scale(1.2)}25%{transform:scale(1.3) translate(-2%,1%)}50%{transform:scale(1.15) translate(2%,-1%)}75%{transform:scale(1.28) translate(-1%,-2%)}100%{transform:scale(1.22) translate(1%,1%)}}</style>

@@ -2851,8 +2851,12 @@ addEventListener('pointerdown',e=>{if(!e.target.closest('#jedzP,#bPij'))$('#jedz
 setInterval(rysPij,400);
 
 // ZAPIS POSTĘPU (gra pamięta po wyjściu; ekran startowy: NOWA GRA / GRAJ DALEJ)
-function zapiszPostep(){if(window.__TRYB_TEST||/[?&](miejsce|straszak)=/.test(location.search))return;try{localStorage.setItem(ZAPIS,JSON.stringify({kiedy:new Date().toISOString(),msc:MSC,plecak:PLECAK,zrob:[...ZROB],nowe:[...NOWE],odkryte:ZAD.filter(z=>!z.ukryte).map(z=>z.id),genTank:G.genTank,genPelny:G.genPelny,bylGen:!!G.bylGen,
-  kuc:{maNafte:G.maNafte||0,kodMag:G.kodMag||0,bylKuc:G.bylKuc||0,bylMag:G.bylMag||0,skrzynka:G.skrzynka||0,szafkaGan:G.szafkaGan||0,kucBaterie:G.kucBaterie||0,kucTermos:G.kucTermos||0,magFiltr:G.magFiltr||0,kucOkno:G.kucOkno||0,bylPok:G.bylPok||0,bylLaz:G.bylLaz||0,bylStr:G.bylStr||0,kodSejf:G.kodSejf||'',sejf:G.sejf||0,kartoteka:G.kartoteka||0,splyczka:G.splyczka||0,nadBezp:G.nadBezp||0,sos:G.sos||0,lazLustro:G.lazLustro||0,lazZaslona:G.lazZaslona||0,pokOkno:G.pokOkno||0,strLuneta:G.strLuneta||0,lampa:G.lampa||0,wyciek:G.wyciek||0,bylHal:G.bylHal||0,bylSal:G.bylSal||0,halZb:G.halZb||0,salMon:G.salMon||0,koniec1:G.koniec1||0},zz:Object.fromEntries(Object.entries(G).filter(([k])=>k.startsWith('z_')||k.startsWith('wz_')||k.startsWith('x_')||k==='mapaNafta'))}))}catch(e){}}
+let zapOst='',zapOd=0;
+function zapiszPostep(auto){if(window.__TRYB_TEST||$('#start')||/[?&](miejsce|straszak)=/.test(location.search))return;try{const stan=JSON.stringify({msc:MSC,plecak:PLECAK,zrob:[...ZROB],nowe:[...NOWE],odkryte:ZAD.filter(z=>!z.ukryte).map(z=>z.id),genTank:G.genTank,genPelny:G.genPelny,bylGen:!!G.bylGen,
+  kuc:{maNafte:G.maNafte||0,kodMag:G.kodMag||0,bylKuc:G.bylKuc||0,bylMag:G.bylMag||0,skrzynka:G.skrzynka||0,szafkaGan:G.szafkaGan||0,kucBaterie:G.kucBaterie||0,kucTermos:G.kucTermos||0,magFiltr:G.magFiltr||0,kucOkno:G.kucOkno||0,bylPok:G.bylPok||0,bylLaz:G.bylLaz||0,bylStr:G.bylStr||0,kodSejf:G.kodSejf||'',sejf:G.sejf||0,kartoteka:G.kartoteka||0,splyczka:G.splyczka||0,nadBezp:G.nadBezp||0,sos:G.sos||0,lazLustro:G.lazLustro||0,lazZaslona:G.lazZaslona||0,pokOkno:G.pokOkno||0,strLuneta:G.strLuneta||0,lampa:G.lampa||0,wyciek:G.wyciek||0,bylHal:G.bylHal||0,bylSal:G.bylSal||0,halZb:G.halZb||0,salMon:G.salMon||0,koniec1:G.koniec1||0},zz:Object.fromEntries(Object.entries(G).filter(([k])=>k.startsWith('z_')||k.startsWith('wz_')||k.startsWith('x_')||k==='mapaNafta'))}); if(auto===true&&stan===zapOst)return; localStorage.setItem(ZAPIS,'{"kiedy":"'+new Date().toISOString()+'",'+stan.slice(1)); zapOst=stan}catch(e){}}
+// 29.12 (tata): „zapis musi się robić na bieżąco po każdej akcji” — co 2 s, gdy coś się zmieniło, i przy zamknięciu / przeładowaniu strony. Nigdy przed wejściem do gry (ekran startowy nie może nadpisać zapisu).
+const zapisAuto=()=>{ if($('#start')){zapOd=0;return} if(!zapOd)zapOd=performance.now(); if(performance.now()-zapOd<4500||przechodze||$('#prolog'))return; zapiszPostep(true) };
+setInterval(zapisAuto,2000); addEventListener('pagehide',zapisAuto,true); document.addEventListener('visibilitychange',()=>{if(document.hidden)zapisAuto()},true);
 
 // przytrzymanie palca / spacji
 let trzymamOd=0;
@@ -3067,7 +3071,7 @@ function wczytajPostep(){ let p=null; try{p=JSON.parse(localStorage.getItem(ZAPI
  staryZapis(); return p }
 addEventListener('message',e=>{ const d=e.data; if(!d||!d.bs||!$('#start'))return; startAudio();
  try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
- let p=null; if(d.bs==='dalej')p=wczytajPostep(); else try{localStorage.removeItem(ZAPIS)}catch(e){}
+ let p=null; if(d.bs==='dalej')p=wczytajPostep(); else try{ /* 29.12: NOWA GRA odkłada poprzedni zapis na bok, zamiast go niszczyć */ const st=localStorage.getItem(ZAPIS)||(TRYB_T?null:localStorage.getItem('bs_postep')); if(st)localStorage.setItem('bs_poprzedni',st); localStorage.removeItem(ZAPIS); if(!TRYB_T)localStorage.removeItem('bs_postep')}catch(e){}
  ustawWariant('A'); $('#start').remove(); petla.play().catch(()=>{});
  if(p&&p.msc&&p.msc!=='dyzurka'){ if(p.msc==='generatornia'){przejdz('korytarz');setTimeout(()=>przejdz('generatornia'),2200)} else przejdz(p.msc);
   setTimeout(()=>napis('Wracam tam, gdzie byłam. Plecak: '+PLECAK.length+' przedm.',4000),900) }
