@@ -3081,8 +3081,15 @@ addEventListener('pointerdown',()=>{if(window.__TRYB_TEST||$('#start')||document
 // tata 15.12 wybrał ikony C (bez szronu) + oko — stary przełącznik zestawów (ikony_nowe/, puste pliki) wyłączony
 try{localStorage.removeItem('bs_ikony')}catch(e){}
 const PODP=(new URLSearchParams(location.search).get('podp')||localStorage.getItem('bs_podp')||'D').toUpperCase(); document.body.classList.add('podp'+PODP);
+// 29.12 (tata): „zrobiłem zadanie, a ROZEJRZYJ SIĘ dalej je pokazuje” — miejsce z zadaniem znika spod oka, gdy WSZYSTKO w nim zrobione (klikać dalej można). Wraca, gdy znów jest potrzebne.
+const OKO_POK={dyzurka:'DYŻURKA',generatornia:'GENERATORNIA',kuchnia:'KUCHNIA',ganek:'GANEK',magazyn:'MAGAZYN',lazienka:'ŁAZIENKA',pokoj:'POKÓJ KIEROWNIKA',strych:'STRYCH',hala:'PODZIEMIA · HALA',sala:'PODZIEMIA · SALA',warsztat:'WARSZTAT',zewnatrz:'NA ZEWNĄTRZ'};
+const OKO_WIECEJ={rSzczelina:()=>G.z_szczelina};
+const OKO_JESZCZE={mDrabina:()=>true,gGenerator:()=>S.awaria,uPiec:()=>!G.z_czajnik,uCzajnik:()=>!G.z_czajnik||(G.sos&&!G.z_droga&&!(G.x_termosGor>0))};
+function okoZrobione(id){ if(!G)return false; if(OKO_JESZCZE[id]&&OKO_JESZCZE[id]())return false;
+ const m=(listaMiejsc(MSC)||[]).find(x=>x.id===id), w=WIEDZA.filter(x=>x[1]===MSC&&x[2]===id).map(x=>x[4]), r=m?RZ1.filter(x=>x[1]===OKO_POK[MSC]&&x[2]===m.n).map(x=>x[0]):[], z=[...w,...r]; if(OKO_WIECEJ[id])z.push(OKO_WIECEJ[id]);
+ return z.length>0&&z.every(f=>{try{return !!f()}catch(e){return false}}) }
 $('#bRozejrzyj').onclick=e=>$('#bOko').onclick(e);
-$('#bOko').onclick=e=>{e.stopPropagation(); if(!audio)startAudio(); const hs=[...document.querySelectorAll('.hs')]; if(document.querySelector('.pokNap'))return; const nap=[],zajete=[]; const pr=$('#przyc').getBoundingClientRect(); const bP=[...document.querySelectorAll('#przyc>*')].map(x=>x.getBoundingClientRect()).filter(x=>x.width);
+$('#bOko').onclick=e=>{e.stopPropagation(); if(!audio)startAudio(); const hs=[...document.querySelectorAll('.hs')].filter(h=>!okoZrobione(h.dataset.id)); if(document.querySelector('.pokNap'))return; const nap=[],zajete=[]; const pr=$('#przyc').getBoundingClientRect(); const bP=[...document.querySelectorAll('#przyc>*')].map(x=>x.getBoundingClientRect()).filter(x=>x.width);
  const koliduje=q=>zajete.some(z=>!(q.right+6<z.left||q.left-6>z.right||q.bottom+4<z.top||q.top-4>z.bottom))||bP.some(z=>!(q.right<z.left||q.left>z.right||q.bottom<z.top||q.top>z.bottom));
  // tata 11.12: napisy się nakładały — każdy napis szuka wolnego miejsca (w górę / w dół), żaden nie wchodzi na inny ani na przyciski
  hs.map(h=>[h,h.getBoundingClientRect()]).filter(([h,r])=>h.dataset.n&&r.right>0&&r.left<innerWidth&&r.bottom>0&&r.top<innerHeight).sort((a,b)=>(a[1].width*a[1].height)-(b[1].width*b[1].height)).forEach(([h,r])=>{
@@ -3090,6 +3097,7 @@ $('#bOko').onclick=e=>{e.stopPropagation(); if(!audio)startAudio(); const hs=[..
   const cx=Math.min(innerWidth-80,Math.max(80,r.left+r.width/2)),cy=Math.min(innerHeight-20,Math.max(20,r.top+r.height/2)); let ok=false;
   for(const dy of [0,-26,26,-52,52,-78,78,-104,104]){d.style.left=cx+'px';d.style.top=(cy+dy)+'px';const q=d.getBoundingClientRect();if(q.top>4&&q.bottom<innerHeight-4&&!koliduje(q)){zajete.push(q);ok=true;break}}
   if(!ok)d.remove(); else nap.push(d)});
+ if(!nap.length)napis('Nic więcej tu nie widzę.',2600);
  setTimeout(()=>{hs.forEach(h=>h.classList.remove('pok'));nap.forEach(d=>d.remove())},3000)};
 if(PODP==='B')setInterval(()=>{ if(S.wyskok||S.zdarzenie||document.hidden)return; const hs=[...document.querySelectorAll('.hs')]; hs.forEach((h,i)=>setTimeout(()=>{h.style.setProperty('--ix',(30+Math.random()*40)+'%');h.style.setProperty('--iy',(30+Math.random()*40)+'%');h.classList.remove('iskra');void h.offsetWidth;h.classList.add('iskra')},i*140)) },6500);
 
