@@ -14,7 +14,7 @@ b{font-size:clamp(26px,7vw,46px);color:#ffd98f;letter-spacing:.06em}
 <button id="o"><i></i><b id="t">1 NOWA WIADOMOŚĆ</b><span id="s">od: kierownik stacji</span><span id="h">Załóż słuchawki i dotknij ekranu</span></button>
 <script>
 const v=document.getElementById('v'),o=document.getElementById('o'),$=i=>document.getElementById(i);
-o.onclick=()=>{v.currentTime=0;const p=v.play();o.hidden=true;if(p)p.catch(()=>{o.hidden=false;$('h').textContent='Dotknij jeszcze raz'})};
+o.onclick=()=>{const d=document.documentElement,q=d.requestFullscreen||d.webkitRequestFullscreen;try{if(q&&!document.fullscreenElement){const r=q.call(d);if(r&&r.catch)r.catch(()=>{})}}catch(e){}v.currentTime=0;const p=v.play();o.hidden=true;if(p)p.catch(()=>{o.hidden=false;$('h').textContent='Dotknij jeszcze raz'})};
 v.onended=()=>{setTimeout(()=>{o.className='koniec';$('t').textContent='UTRACONO POŁĄCZENIE';$('s').textContent='';$('h').textContent='Dotknij, żeby odsłuchać jeszcze raz';o.hidden=false},1200)};
 v.onerror=()=>{o.hidden=false;$('h').textContent='Brak zasięgu. Odśwież stronę.'};
 </script></body></html>
