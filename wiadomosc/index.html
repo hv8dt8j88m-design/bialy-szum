@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow">
+<title>1 nowa wiadomość</title><meta name="description" content="od: kierownik stacji">
+<meta property="og:type" content="website"><meta property="og:url" content="https://hv8dt8j88m-design.github.io/bialy-szum/wiadomosc/"><meta property="og:title" content="1 nowa wiadomość"><meta property="og:description" content="od: kierownik stacji"><meta property="og:image" content="https://hv8dt8j88m-design.github.io/bialy-szum/wiadomosc/podglad.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../ikona-bialy-szum.png"><link rel="apple-touch-icon" href="../ikona-bialy-szum.png">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;color:#e9dcc0;font:18px/1.5 Consolas,"Courier New",monospace;overflow:hidden}
+video,#o{position:fixed;inset:0;width:100%;height:100%}video{object-fit:cover;object-position:56% 50%;background:#000}
+#o{border:0;padding:24px;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.6)),url(tlo.jpg) 56% 50%/cover;-webkit-tap-highlight-color:transparent}
+#o[hidden]{display:none}#o.koniec{background:#000}
+i{width:112px;height:112px;border-radius:50%;background:#96140c;display:flex;align-items:center;justify-content:center;animation:p 1.4s infinite}i:after{content:"";margin-left:10px;border:24px solid transparent;border-left:38px solid #ffebd2;border-right:0}
+@keyframes p{50%{box-shadow:0 0 0 18px rgba(190,30,18,.28)}}
+b{font-size:clamp(26px,7vw,46px);color:#ffd98f;letter-spacing:.06em}
+</style></head><body><video id="v" playsinline webkit-playsinline preload="auto" src="wiadomosc.mp4"></video>
+<button id="o"><i></i><b id="t">1 NOWA WIADOMOŚĆ</b><span id="s">od: kierownik stacji</span><span id="h">Załóż słuchawki i dotknij ekranu</span></button>
+<script>
+const v=document.getElementById('v'),o=document.getElementById('o'),$=i=>document.getElementById(i);
+o.onclick=()=>{v.currentTime=0;const p=v.play();o.hidden=true;if(p)p.catch(()=>{o.hidden=false;$('h').textContent='Dotknij jeszcze raz'})};
+v.onended=()=>{setTimeout(()=>{o.className='koniec';$('t').textContent='UTRACONO POŁĄCZENIE';$('s').textContent='';$('h').textContent='Dotknij, żeby odsłuchać jeszcze raz';o.hidden=false},1200)};
+v.onerror=()=>{o.hidden=false;$('h').textContent='Brak zasięgu. Odśwież stronę.'};
+</script></body></html>
