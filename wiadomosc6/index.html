@@ -6,18 +6,25 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:#000;color:#e9dcc0;font:18px/1.5 Consolas,"Courier New",monospace;overflow:hidden}
 video,#o{position:fixed;inset:0;width:100%;height:100%}video{object-fit:cover;object-position:54% 50%;background:#000}
 #o{border:0;padding:24px;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.6)),url(tlo2.jpg) 50% 50%/cover;-webkit-tap-highlight-color:transparent}
-#o[hidden]{display:none}#o.koniec{background:#000}
+#o[hidden]{display:none}#o.laduje i{opacity:.35;animation:none}#o.laduje{cursor:wait}#o.koniec{background:#000}
 i{width:112px;height:112px;border-radius:50%;background:#96140c;display:flex;align-items:center;justify-content:center;animation:p 1.4s infinite}i:after{content:"";margin-left:10px;border:24px solid transparent;border-left:38px solid #ffebd2;border-right:0}
 @keyframes p{50%{box-shadow:0 0 0 18px rgba(190,30,18,.28)}}
 #r{display:none;align-items:center;gap:16px;margin-top:22px;color:#ffd98f;font-size:20px}#r svg{width:46px;height:46px;animation:ob 2.4s ease-in-out infinite}
 @keyframes ob{0%,25%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 @media (orientation:portrait){#r{display:flex}}@media (orientation:landscape) and (max-height:480px){#o{gap:6px}i{width:92px;height:92px}}
 b{font-size:clamp(26px,7vw,46px);color:#ffd98f;letter-spacing:.06em}
-</style></head><body><video id="v" playsinline webkit-playsinline preload="auto" src="wiadomosc.mp4?v=2"></video>
-<button id="o"><i></i><b id="t">1 NOWA WIADOMOŚĆ</b><span id="s">od: tata</span><span id="h">Załóż słuchawki i naciśnij play</span><span id="r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6.5" y="1.5" width="11" height="21" rx="2.2"/><path d="M10.5 19.5h3"/></svg>Obróć telefon</span></button>
+</style></head><body><video id="v" playsinline webkit-playsinline preload="auto"></video>
+<button id="o" class="laduje"><i></i><b id="t">1 NOWA WIADOMOŚĆ</b><span id="s">od: tata</span><span id="h">Odbieram sygnał… 0%</span><span id="r"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6.5" y="1.5" width="11" height="21" rx="2.2"/><path d="M10.5 19.5h3"/></svg>Obróć telefon</span></button>
 <script>
-const v=document.getElementById('v'),o=document.getElementById('o'),$=i=>document.getElementById(i);
-o.onclick=()=>{const d=document.documentElement,q=d.requestFullscreen||d.webkitRequestFullscreen;try{if(q&&!document.fullscreenElement){const r=q.call(d);if(r&&r.then)r.then(()=>screen.orientation.lock('landscape')).catch(()=>{})}}catch(e){}v.currentTime=0;const p=v.play();o.hidden=true;if(p)p.catch(()=>{o.hidden=false;$('h').textContent='Dotknij jeszcze raz'})};
-v.onended=()=>{setTimeout(()=>{o.className='koniec';$('t').textContent='UTRACONO POŁĄCZENIE';$('s').textContent='';$('h').textContent='Naciśnij play, żeby odebrać jeszcze raz';o.hidden=false},1200)};
-v.onerror=()=>{o.hidden=false;$('h').textContent='Brak zasięgu. Odśwież stronę.'};
+const v=document.getElementById('v'),o=document.getElementById('o'),$=i=>document.getElementById(i),PLIK='film7.mp4';
+let gotowe=false,gra=false,zBloba=false;
+const gotow=()=>{if(gotowe)return;gotowe=true;o.classList.remove('laduje');$('h').textContent='Załóż słuchawki i naciśnij play'};
+const wprost=()=>{zBloba=false;v.src=PLIK;v.load();gotow()};
+(async()=>{const c=new AbortController();let z=setTimeout(()=>c.abort(),20000);try{const r=await fetch(PLIK,{signal:c.signal});if(!r.ok)throw 0;const n=+r.headers.get('Content-Length')||0,k=[];let m=0;
+if(r.body&&r.body.getReader){const q=r.body.getReader();for(;;){const {done,value}=await q.read();if(done)break;clearTimeout(z);z=setTimeout(()=>c.abort(),20000);k.push(value);m+=value.length;$('h').textContent='Odbieram sygnał… '+(n?Math.min(99,Math.floor(m/n*100))+'%':'')}}else{k.push(await r.arrayBuffer())}
+clearTimeout(z);zBloba=true;v.src=URL.createObjectURL(new Blob(k,{type:'video/mp4'}));v.load();gotow()}catch(e){clearTimeout(z);wprost()}})();
+o.onclick=()=>{if(!gotowe)return;const d=document.documentElement,q=d.requestFullscreen||d.webkitRequestFullscreen;try{if(q&&!document.fullscreenElement){const r=q.call(d);if(r&&r.then)r.then(()=>screen.orientation.lock('landscape')).catch(()=>{})}}catch(e){}if(v.ended||!gra)v.currentTime=0;gra=true;o.className='';const p=v.play();o.hidden=true;if(p)p.catch(()=>{o.hidden=false;$('h').textContent='Dotknij jeszcze raz'})};
+v.onpause=()=>{if(!gra||v.ended||v.currentTime>=v.duration-.2)return;setTimeout(()=>{if(v.paused&&!v.ended&&gra){$('h').textContent='Naciśnij play, żeby odebrać dalej';o.hidden=false}},400)};
+v.onended=()=>{gra=false;setTimeout(()=>{o.className='koniec';$('t').textContent='UTRACONO POŁĄCZENIE';$('s').textContent='';$('h').textContent='Naciśnij play, żeby odebrać jeszcze raz';o.hidden=false},1200)};
+v.onerror=()=>{if(zBloba){wprost();gra=false;o.hidden=false;return}gra=false;o.hidden=false;$('h').textContent='Brak zasięgu. Odśwież stronę.'};
 </script></body></html>
